@@ -1,0 +1,31 @@
+{
+  "name": "hotel-delivery",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Hotel food ordering with own delivery boys \u2014 customer app, admin dashboard, delivery app, live tracking",
+  "workspaces": [
+    "packages/*",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "npm run build -w packages/core && concurrently -n api,web -c cyan,magenta \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
+    "build": "npm run build -w packages/core && npm run build -w apps/api && npm run build -w apps/web",
+    "test": "npm test -w packages/core",
+    "db:migrate": "npm run db:migrate -w apps/api",
+    "db:push": "npm run db:push -w apps/api",
+    "db:seed": "npm run db:seed -w apps/api",
+    "images": "npm run images:food -w apps/api",
+    "db:reset": "npm run db:reset -w apps/api",
+    "simulate": "npm run simulate -w apps/api",
+    "demo": "node scripts/demo.mjs",
+    "demo:sim": "node scripts/demo.mjs --sim"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

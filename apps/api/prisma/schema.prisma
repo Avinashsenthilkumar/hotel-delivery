@@ -1,0 +1,376 @@
+// Hotel delivery — one hotel (restaurant), its menu, its own delivery boys.
+// Money is stored in PAISE (Int). Never use floats for money.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  DELIVERY // the hotel's own delivery boys
+  STAFF    // counter / kitchen staff: order board, menu availability
+  ADMIN    // owner: everything incl. settings, menu, staff, reports
+}
+
+enum OrderStatus {
+  PAYMENT_PENDING
+  PAYMENT_FAILED
+  PLACED
+  PREPARING
+  READY
+  OUT_FOR_DELIVERY
+  DELIVERED
+  REJECTED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  ONLINE
+  COD
+}
+
+enum PaymentStatus {
+  CREATED
+  CAPTURED
+  FAILED
+  REFUND_PENDING
+  REFUNDED
+}
+
+enum CouponType {
+  FLAT
+  PERCENT
+}
+
+// ---------------------------------------------------------------- hotel settings (one row, id = 1)
+
+/// Everything the owner can change from Admin → Settings without touching code.
+model Settings {
+  id                Int      @id @default(1)
+  hotelName         String   @default("My Hotel")
+  tagline           String?
+  logoUrl           String?
+  coverUrl          String?
+  coverCredit       String?
+  phone             String?
+  email             String?
+  address           String   @default("")
+  lat               Float    @default(10.7867)
+  lng               Float    @default(79.1378)
+  gstin             String?
+  fssai             String?
+  themeColor        String   @default("#E23744")
+  /// Opening hours, minutes since midnight (IST). opensAt = closesAt means 24 hours.
+  opensAt           Int      @default(660)
+  closesAt          Int      @default(1380)
+  /// Owner's pause switch ("Kitchen busy — not taking orders").
+  acceptingOrders   Boolean  @default(true)
+  pauseMessage      String?
+  // delivery & bill
+  maxDeliveryKm     Float    @default(8)
+  minOrder          Int      @default(15000)
+  packingCharge     Int      @default(1000)
+  deliveryBaseFee   Int      @default(2000)
+  deliveryBaseKm    Float    @default(3)
+  deliveryPerKm     Int      @default(800)
+  freeDeliveryAbove Int      @default(49900)
+  gstRate           Float    @default(5)
+  codEnabled        Boolean  @default(true)
+  codMaxAmount      Int      @default(200000)
+  onlineEnabled     Boolean  @default(true)
+  // kitchen & dispatch
+  prepMinutes       Int      @default(20)
+  kitchenCapacity   Int      @default(4)
+  autoAccept        Boolean  @default(false)
+  autoAssign        Boolean  @default(false)
+  maxOrdersPerBoy   Int      @default(2)
+  acceptAlertMin    Int      @default(2)
+  /// Auto-reject + refund when not accepted in this many minutes. 0 = never.
+  acceptTimeoutMin  Int      @default(10)
+  // delivery boy pay (shown in his app)
+  boyPayPerTrip     Int      @default(2000)
+  boyPayPerKm       Int      @default(500)
+  updatedAt         DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------- people
+
+model User {
+  id         String       @id @default(cuid())
+  phone      String       @unique
+  name       String?
+  email      String?
+  role       Role         @default(CUSTOMER)
+  isBlocked  Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+  addresses  Address[]
+  orders     Order[]
+  sessions   Session[]
+  boy        DeliveryBoy?
+  coupons    CouponUsage[]
+}
+
+model Otp {
+  id        String    @id @default(cuid())
+  phone     String
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model Session {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshHash String    @unique
+  userAgent   String?
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String   @default("Home")
+  house     String   // flat / house no / floor
+  area      String   // street, area (from the map)
+  landmark  String?
+  lat       Float
+  lng       Float
+  isDeleted Boolean  @default(false)
+  createdAt DateTime @default(now())
+  orders    Order[]
+
+  @@index([userId])
+}
+
+/// The hotel's own delivery staff. Created by the owner in Admin → Delivery boys.
+model DeliveryBoy {
+  id         String        @id @default(cuid())
+  userId     String        @unique
+  user       User          @relation(fields: [userId], references: [id])
+  name       String
+  vehicleNo  String?
+  photoUrl   String?
+  isActive   Boolean       @default(true) // still working at the hotel
+  isOnline   Boolean       @default(false) // on duty right now
+  lat        Float?
+  lng        Float?
+  heading    Float?
+  lastPingAt DateTime?
+  createdAt  DateTime      @default(now())
+  orders     Order[]
+  locations  BoyLocation[]
+}
+
+/// GPS trail, written every ~10 s while the boy is on duty. Used for the admin trail view and disputes.
+model BoyLocation {
+  id        String      @id @default(cuid())
+  boyId     String
+  boy       DeliveryBoy @relation(fields: [boyId], references: [id], onDelete: Cascade)
+  orderId   String?
+  lat       Float
+  lng       Float
+  speed     Float?
+  heading   Float?
+  accuracy  Float?
+  createdAt DateTime    @default(now())
+
+  @@index([boyId, createdAt])
+  @@index([orderId, createdAt])
+}
+
+// ---------------------------------------------------------------- menu
+
+model MenuCategory {
+  id        String     @id @default(cuid())
+  name      String
+  sortOrder Int        @default(0)
+  isActive  Boolean    @default(true)
+  items     MenuItem[]
+}
+
+model MenuItem {
+  id           String       @id @default(cuid())
+  categoryId   String
+  category     MenuCategory @relation(fields: [categoryId], references: [id])
+  name         String
+  description  String?
+  price        Int
+  isVeg        Boolean      @default(true)
+  /// Kitchen switch: "out of stock today".
+  isAvailable  Boolean      @default(true)
+  isBestseller Boolean      @default(false)
+  isDeleted    Boolean      @default(false)
+  imageUrl     String?
+  /// Attribution for photos from free libraries (e.g. "Photo: Name · CC BY-SA 4.0 · Wikimedia Commons").
+  imageCredit  String?
+  sortOrder    Int          @default(0)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  orderItems   OrderItem[]
+
+  @@index([categoryId, sortOrder])
+}
+
+// ---------------------------------------------------------------- orders
+
+model Order {
+  id              String        @id @default(cuid())
+  number          String        @unique
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  addressId       String?
+  address         Address?      @relation(fields: [addressId], references: [id])
+  // Delivery snapshot: editing an address later never changes a placed order.
+  customerName    String?
+  customerPhone   String
+  addressText     String
+  lat             Float
+  lng             Float
+  distanceKm      Float
+  status          OrderStatus   @default(PAYMENT_PENDING)
+  paymentMethod   PaymentMethod
+  itemTotal       Int
+  discount        Int           @default(0)
+  couponCode      String?
+  packing         Int           @default(0)
+  deliveryFee     Int           @default(0)
+  gst             Int           @default(0)
+  tip             Int           @default(0)
+  roundOff        Int           @default(0)
+  total           Int
+  instructions    String?
+  deliveryOtp     String
+  otpAttempts     Int           @default(0)
+  prepMinutes     Int?
+  promisedMinutes Int
+  rejectReason    String?
+  cancelReason    String?
+  deliveryBoyId   String?
+  deliveryBoy     DeliveryBoy?  @relation(fields: [deliveryBoyId], references: [id])
+  boyPay          Int           @default(0)
+  payExpiresAt    DateTime?
+  placedAt        DateTime?
+  acceptedAt      DateTime?
+  readyAt         DateTime?
+  assignedAt      DateTime?
+  pickedUpAt      DateTime?
+  deliveredAt     DateTime?
+  cancelledAt     DateTime?
+  /// COD: cash the boy collected, and when he handed it over at the counter.
+  cashCollected   Int           @default(0)
+  cashSettledAt   DateTime?
+  rating          Int?
+  feedback        String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  items           OrderItem[]
+  events          OrderEvent[]
+  payments        Payment[]
+  couponUsage     CouponUsage?
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@index([deliveryBoyId, status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id         String    @id @default(cuid())
+  orderId    String
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId String?
+  menuItem   MenuItem? @relation(fields: [menuItemId], references: [id])
+  name       String
+  price      Int
+  qty        Int
+  isVeg      Boolean   @default(true)
+
+  @@index([orderId])
+}
+
+model OrderEvent {
+  id        String       @id @default(cuid())
+  orderId   String
+  order     Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type      String // STATUS | PAYMENT | ASSIGN | NOTE
+  status    OrderStatus?
+  message   String
+  actorId   String?
+  actorRole String?
+  createdAt DateTime     @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model Payment {
+  id               String        @id @default(cuid())
+  orderId          String
+  order            Order         @relation(fields: [orderId], references: [id])
+  method           PaymentMethod
+  amount           Int
+  gateway          String // razorpay | mock | cod
+  gatewayOrderId   String?       @unique
+  gatewayPaymentId String?
+  status           PaymentStatus @default(CREATED)
+  refundId         String?
+  refundAmount     Int?
+  raw              Json?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([orderId])
+}
+
+model WebhookEvent {
+  id         String   @id // gateway event id
+  type       String
+  receivedAt DateTime @default(now())
+}
+
+// ---------------------------------------------------------------- offers
+
+model Coupon {
+  id           String        @id @default(cuid())
+  code         String        @unique
+  description  String?
+  type         CouponType
+  value        Int // paise for FLAT, percent for PERCENT
+  maxDiscount  Int?
+  minOrder     Int?
+  usageLimit   Int?
+  usedCount    Int           @default(0)
+  perUserLimit Int           @default(1)
+  firstOrderOnly Boolean     @default(false)
+  isActive     Boolean       @default(true)
+  validTill    DateTime?
+  createdAt    DateTime      @default(now())
+  usages       CouponUsage[]
+}
+
+model CouponUsage {
+  id        String   @id @default(cuid())
+  couponId  String
+  coupon    Coupon   @relation(fields: [couponId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  orderId   String   @unique
+  order     Order    @relation(fields: [orderId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([couponId, userId])
+}

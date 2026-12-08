@@ -1,0 +1,29 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: hotel, POSTGRES_PASSWORD: hotel, POSTGRES_DB: hotel }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://hotel:hotel@localhost:5432/hotel?schema=public
+      JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
+      OTP_PEPPER: ci
+      OTP_MODE: dev
+      PAYMENT_MODE: mock
+      ENABLE_SIMULATOR: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm install
+      - run: npm test                       # core unit tests
+      - run: npm run build                  # typecheck + build api and web
+      - run: cd apps/api && (if [ -d prisma/migrations ]; then npx prisma migrate deploy; else npx prisma db push --skip-generate; fi) && npx tsx prisma/seed.ts
+      - name: End-to-end order flow
+        run: |
+          cd apps/api && (node dist/index.js &) && sleep 5 && npx tsx scripts/simulate-order.ts
