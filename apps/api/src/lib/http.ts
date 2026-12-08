@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { ZodError, ZodSchema } from "zod";
+import { ZodError, type ZodTypeAny, type z } from "zod";
 
 export class HttpError extends Error {
   constructor(public status: number, public code: string, message: string, public details?: unknown) {
@@ -18,7 +18,8 @@ export const h =
   (req: Request, res: Response, next: NextFunction) =>
     fn(req, res, next).catch(next);
 
-export function parse<T>(schema: ZodSchema<T>, data: unknown): T {
+/** Validated + defaulted value (output type, so `.default()` fields are never undefined). */
+export function parse<S extends ZodTypeAny>(schema: S, data: unknown): z.output<S> {
   const r = schema.safeParse(data);
   if (!r.success) throw bad("Invalid input", "VALIDATION", r.error.flatten());
   return r.data;

@@ -1,10 +1,10 @@
 # How it works — the complete flow
 
-One hotel (restaurant), its own menu, its own delivery boys. Three apps share one API:
+One hotel (restaurant), its own menu, its own delivery boys. Three apps share one API (the customer and delivery apps come both as installable phone apps and as web pages):
 
 | App | Who | Where | Device |
 |---|---|---|---|
-| **Customer app** | People ordering food | `/` | Mobile (works on desktop too) |
+| **Customer app** | People ordering food | `apps/customer-mobile` (Android/iOS app) or `/` (website) | Mobile (website works on desktop too) |
 | **Admin dashboard** | Owner + counter / kitchen staff | `/admin` | Desktop / laptop at the counter |
 | **Delivery app** | The hotel's own delivery boys | `/delivery` (web) or `apps/delivery-mobile` (Android/iOS) | Mobile |
 

@@ -12,8 +12,17 @@ import * as SecureStore from "expo-secure-store";
 import Constants from "expo-constants";
 
 export const LOCATION_TASK = "hotel-delivery-location";
-// EXPO_PUBLIC_API_URL (set when building, e.g. the demo tunnel link) wins over app.json → extra.apiUrl.
-export const API_URL: string = process.env.EXPO_PUBLIC_API_URL || ((Constants.expoConfig?.extra as { apiUrl?: string })?.apiUrl ?? "http://10.0.2.2:4000");
+// 1. EXPO_PUBLIC_API_URL (set when building, e.g. the demo tunnel link)
+// 2. app.json → extra.apiUrl (ignored while it still says "yourhotel")
+// 3. Development with Expo Go: the computer running `expo start`, port 4000 (phone on the same Wi-Fi)
+const extraApi = (Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl;
+const devHost = Constants.expoConfig?.hostUri?.split(":")[0];
+export const API_URL: string = (
+  process.env.EXPO_PUBLIC_API_URL ||
+  (extraApi && !/yourhotel/i.test(extraApi) ? extraApi : "") ||
+  (devHost && /^\d+\.\d+\.\d+\.\d+$/.test(devHost) ? `http://${devHost}:4000` : "") ||
+  "http://10.0.2.2:4000"
+).replace(/\/$/, "");
 
 type Fix = { lat: number; lng: number; accuracy: number | null; speed: number | null; heading: number | null; ts: number; mocked?: boolean };
 let pending: Fix[] = [];
