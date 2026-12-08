@@ -30,10 +30,7 @@
         }
       ],
       "expo-secure-store",
-      "expo-font",
-      "expo-image",
-      "expo-splash-screen",
-      "expo-status-bar"
+      "expo-font"
     ],
     "extra": {
       "apiUrl": "https://api.yourhotel.in"
