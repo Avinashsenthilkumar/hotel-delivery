@@ -59,7 +59,7 @@ export function LiveMap({ points, lines, route, follow, fitKey, className, overl
   const map = useRef<L.Map | null>(null);
   const lib = useRef<typeof L | null>(null);
   const markers = useRef(new Map<string, { m: L.Marker; kind: string; anim?: number; ring?: L.Circle }>());
-  const polys = useRef(new Map<string, L.Polyline>());
+  const polys = useRef(new Map<string, L.Polyline<any, any>>());
   const fitted = useRef<string | undefined>();
   const userMoved = useRef(false);
   const [ready, setReady] = useState(false);
