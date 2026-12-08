@@ -50,6 +50,7 @@ if (process.env.SKIP_PHOTOS !== "true") {
   console.log("\n▶ Real food photos for every dish (Wikipedia / Wikimedia Commons, ~3–5 min). Skip with SKIP_PHOTOS=true.");
   run("npm run images:food -w apps/api", { allowFail: true });
 }
+run("npm run images:mine -w apps/api", { allowFail: true }); // the hotel's own photos (prisma/photos) win
 
 console.log(`
 ✅ Ready. Start everything with:   npm run dev

@@ -16,7 +16,7 @@
     "db:migrate": "npm run db:migrate -w apps/api",
     "db:push": "npm run db:push -w apps/api",
     "db:seed": "npm run db:seed -w apps/api",
-    "images": "npm run images:food -w apps/api",
+    "images": "npm run images:food -w apps/api && npm run images:mine -w apps/api",
     "db:reset": "npm run db:reset -w apps/api",
     "simulate": "npm run simulate -w apps/api",
     "demo": "node scripts/demo.mjs",

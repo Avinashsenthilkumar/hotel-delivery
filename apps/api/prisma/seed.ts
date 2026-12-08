@@ -66,6 +66,11 @@ const MENU: [string, Dish[]][] = [
     ["Veg Fried Rice", 140, true],
     ["Egg Noodles", 150, false],
     ["Schezwan Veg Noodles", 150, true],
+    ["Prawn Fried Rice", 220, false, "Prawns, egg, spring onion and dry red chilli", true],
+  ]],
+  ["Burgers & Pizza", [
+    ["Classic Chicken Burger", 179, false, "Grilled chicken patty, cheese, lettuce, tomato", true],
+    ["Chicken Pepperoni Pizza", 299, false, "Stretchy mozzarella and pepperoni, 8 inch", true],
   ]],
   ["Desserts", [
     ["Gulab Jamun (2 pcs)", 60, true],
@@ -79,6 +84,7 @@ const MENU: [string, Dish[]][] = [
     ["Fresh Lime Soda", 60, true],
     ["Rose Milk", 60, true],
     ["Badam Milk", 70, true],
+    ["Fresh Fruit Smoothie", 90, true, "Mango, kiwi-spinach or watermelon — blended fresh", true],
     ["Mineral Water (1 L)", 20, true],
   ]],
 ];

@@ -15,7 +15,8 @@
     "db:reset": "prisma migrate reset --force",
     "simulate": "tsx scripts/simulate-order.ts",
     "images:food": "tsx scripts/import-food-images.ts",
-    "images:folder": "tsx scripts/load-dish-photos.ts"
+    "images:folder": "tsx scripts/load-dish-photos.ts",
+    "images:mine": "tsx scripts/load-hotel-photos.ts"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
