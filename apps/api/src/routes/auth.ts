@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "crypto";
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
@@ -17,14 +18,27 @@ const sendLimiter = rateLimit({
 });
 const verifyLimiter = rateLimit({ windowMs: 10 * 60_000, limit: 30, standardHeaders: true, legacyHeaders: false });
 
+/** Admin / staff log in with STAFF_PIN when it's set and OTPs are in dev mode (shown on screen). */
+async function usesStaffPin(phone: string): Promise<boolean> {
+  if (!env.staffPin || env.otpMode !== "dev") return false;
+  const u = await db.user.findUnique({ where: { phone }, select: { role: true } });
+  return u?.role === "ADMIN" || u?.role === "STAFF";
+}
+function sameText(a: string, b: string): boolean {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
 auth.post("/otp/send", sendLimiter, h(async (req, res) => {
   const { phone } = parse(z.object({ phone: phoneSchema }), req.body);
   const recent = await db.otp.count({ where: { phone, createdAt: { gt: new Date(Date.now() - 10 * 60_000) } } });
   if (recent >= 3) throw new HttpError(429, "TOO_MANY_OTPS", "Too many OTP requests. Try again in 10 minutes.");
   const code = newOtp();
   await db.otp.create({ data: { phone, codeHash: hashOtp(phone, code), expiresAt: new Date(Date.now() + 5 * 60_000) } });
-  await sendOtpSms(phone, code);
-  res.json({ ok: true, expiresIn: 300, ...(env.otpMode === "dev" ? { devOtp: code } : {}) });
+  const pin = await usesStaffPin(phone);
+  if (!pin) await sendOtpSms(phone, code);
+  // Staff with a STAFF_PIN never see the OTP; everyone else gets it on screen in dev mode.
+  res.json({ ok: true, expiresIn: 300, ...(pin ? { staffPin: true } : env.otpMode === "dev" ? { devOtp: code } : {}) });
 }));
 
 auth.post("/otp/verify", verifyLimiter, h(async (req, res) => {
@@ -32,7 +46,8 @@ auth.post("/otp/verify", verifyLimiter, h(async (req, res) => {
   const otp = await db.otp.findFirst({ where: { phone, usedAt: null }, orderBy: { createdAt: "desc" } });
   if (!otp || otp.expiresAt < new Date()) throw bad("OTP expired. Request a new one.", "OTP_EXPIRED");
   if (otp.attempts >= 5) throw bad("Too many wrong attempts. Request a new OTP.", "OTP_LOCKED");
-  if (otp.codeHash !== hashOtp(phone, code)) {
+  const ok = (await usesStaffPin(phone)) ? sameText(code, env.staffPin) : otp.codeHash === hashOtp(phone, code);
+  if (!ok) {
     await db.otp.update({ where: { id: otp.id }, data: { attempts: { increment: 1 } } });
     throw bad("Incorrect OTP", "OTP_WRONG");
   }

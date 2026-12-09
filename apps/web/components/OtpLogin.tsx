@@ -10,6 +10,7 @@ export function OtpLogin({ title = "Log in", subtitle, onDone, hint }: { title?:
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [devOtp, setDevOtp] = useState<string | null>(null);
+  const [pin, setPin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [cool, setCool] = useState(0);
@@ -22,10 +23,12 @@ export function OtpLogin({ title = "Log in", subtitle, onDone, hint }: { title?:
   async function send() {
     setBusy(true); setErr(null);
     try {
-      const r = await api<{ devOtp?: string }>("/auth/otp/send", { body: { phone } });
+      const r = await api<{ devOtp?: string; staffPin?: boolean }>("/auth/otp/send", { body: { phone } });
       setSent(true);
       setCool(30);
       setDevOtp(r.devOtp ?? null);
+      setPin(!!r.staffPin);
+      setCode("");
       if (r.devOtp) setCode(r.devOtp);
     } catch (e) {
       setErr(e instanceof ApiError ? e.message : "Couldn't send OTP");
@@ -59,10 +62,11 @@ export function OtpLogin({ title = "Log in", subtitle, onDone, hint }: { title?:
         </div>
         {sent && (
           <>
-            <label className="label" htmlFor="otp">6-digit OTP</label>
+            <label className="label" htmlFor="otp">{pin ? "6-digit staff PIN" : "6-digit OTP"}</label>
             <input id="otp" className="input num tracking-[0.4em]" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} autoFocus />
             {devOtp && <p className="muted mt-2">Development mode: OTP filled in automatically.</p>}
+            {pin && <p className="muted mt-2">Admin and staff log in with the staff PIN set on the server.</p>}
           </>
         )}
         {err && <p className="mt-3 rounded-xl bg-coral/10 px-3 py-2 text-[13px] font-semibold text-coral-ink">{err}</p>}

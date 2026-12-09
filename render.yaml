@@ -1,0 +1,55 @@
+# Render Blueprint — API + website/admin on Render's free plan, database on Neon.
+# Render → New → Blueprint → pick this repo. It asks for the values marked sync:false.
+# If Render gives a service a different URL than below (name already taken), update the URLs here,
+# in apps/customer-mobile/eas.json and apps/delivery-mobile/eas.json, and redeploy.
+services:
+  - type: web
+    name: avi-hotel-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install --include=dev && npm run build -w packages/core && npm run build -w apps/api
+    startCommand: cd apps/api && npx prisma db push --skip-generate && node dist/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: staging          # "production" needs Razorpay + SMS keys — see docs/GO-LIVE.md
+      - key: DATABASE_URL
+        sync: false             # your Neon URL (direct, not -pooler)
+      - key: STAFF_PIN
+        sync: false             # 6 digits: admin/staff log in with this instead of the on-screen OTP
+      - key: JWT_SECRET
+        generateValue: true
+      - key: OTP_PEPPER
+        generateValue: true
+      - key: OTP_MODE
+        value: dev              # customers' OTP shows on screen until SMS (MSG91) is set up
+      - key: PAYMENT_MODE
+        value: mock             # until Razorpay keys are added
+      - key: CORS_ORIGINS
+        value: https://avi-hotel-web.onrender.com
+      - key: PUBLIC_API_URL
+        value: https://avi-hotel-api.onrender.com
+      - key: RUN_JOBS
+        value: "true"
+
+  - type: web
+    name: avi-hotel-web
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install --include=dev && npm run build -w packages/core && npm run build -w apps/web
+    startCommand: cd apps/web && npx next start -p $PORT
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NEXT_PUBLIC_API_URL
+        value: https://avi-hotel-api.onrender.com
+      - key: INTERNAL_API_URL
+        value: https://avi-hotel-api.onrender.com
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://avi-hotel-web.onrender.com
+      - key: NEXT_PUBLIC_ENABLE_SIMULATOR
+        value: "false"

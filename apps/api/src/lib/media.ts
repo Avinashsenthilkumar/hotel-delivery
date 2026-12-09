@@ -13,7 +13,8 @@ import path from "path";
 import sharp from "sharp";
 
 export const MEDIA_DIR = path.resolve(process.env.MEDIA_DIR ?? path.join(__dirname, "../../uploads"));
-const PUBLIC_API_URL = (process.env.PUBLIC_API_URL ?? `http://localhost:${process.env.PORT ?? 4000}`).replace(/\/$/, "");
+// RENDER_EXTERNAL_URL is set automatically on Render (https://<service>.onrender.com).
+const PUBLIC_API_URL = (process.env.PUBLIC_API_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${process.env.PORT ?? 4000}`).replace(/\/$/, "");
 const S3 = {
   bucket: process.env.MEDIA_S3_BUCKET ?? "",
   region: process.env.MEDIA_S3_REGION ?? "auto",

@@ -13,7 +13,9 @@
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
-        "VIBRATE"
+        "VIBRATE",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
     "ios": {
@@ -33,7 +35,10 @@
       "expo-font"
     ],
     "extra": {
-      "apiUrl": "https://api.yourhotel.in"
+      "apiUrl": "https://api.yourhotel.in",
+      "eas": {
+        "projectId": "38d3262d-6445-4199-8a26-ea019956763a"
+      }
     }
   }
 }

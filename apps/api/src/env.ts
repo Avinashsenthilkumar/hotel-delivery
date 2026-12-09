@@ -22,6 +22,11 @@ export const env = {
   otpMode: (process.env.OTP_MODE === "dev" ? "dev" : "msg91") as "dev" | "msg91",
   msg91AuthKey: process.env.MSG91_AUTH_KEY ?? "",
   msg91TemplateId: process.env.MSG91_TEMPLATE_ID ?? "",
+  /**
+   * With OTP_MODE=dev on a server people can reach (demo / staging), the OTP is shown on screen — so anyone could
+   * log in as the owner. Set STAFF_PIN (6 digits): admin and staff then log in with this PIN instead, and their OTP is never shown.
+   */
+  staffPin: process.env.STAFF_PIN ?? "",
 
   razorpayKeyId: process.env.RAZORPAY_KEY_ID ?? "",
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET ?? "",
@@ -46,6 +51,8 @@ if (paymentMode === "razorpay" && !(env.razorpayKeyId && env.razorpayKeySecret))
 if (env.otpMode === "msg91" && !(env.msg91AuthKey && env.msg91TemplateId)) {
   throw new Error("SMS not configured. Set MSG91_AUTH_KEY/MSG91_TEMPLATE_ID, or OTP_MODE=dev for local development.");
 }
+
+if (env.staffPin && !/^\d{6}$/.test(env.staffPin)) throw new Error("STAFF_PIN must be exactly 6 digits");
 
 if (env.isProd) {
   if (paymentMode === "mock") throw new Error("PAYMENT_MODE=mock is not allowed in production");
