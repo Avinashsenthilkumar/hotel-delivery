@@ -45,9 +45,9 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
   const all = useMemo(() => (menu ?? []).flatMap((c) => c.items), [menu]);
   const photos = all.filter((d) => d.imageUrl && d.isAvailable);
   const hero = photos.find((d) => d.isBestseller) ?? photos[0];
-  const side = photos.filter((d) => d.id !== hero?.id && d.isBestseller).slice(0, 2);
-  const more = photos.filter((d) => d.id !== hero?.id && !side.includes(d));
-  const tiles = hero ? [hero, ...side, ...more].slice(0, 3) : [];
+  // Right column of the hero: four bestsellers with photos (then any photo, then any dish).
+  const popularHero = [...photos.filter((d) => d.isBestseller && d.id !== hero?.id), ...photos.filter((d) => !d.isBestseller), ...all]
+    .filter((d, i, arr) => arr.findIndex((x) => x.id === d.id) === i && d.id !== hero?.id).slice(0, 4);
   const rated = all.filter((d) => d.rating);
   const avg = rated.length ? rated.reduce((a, d) => a + (d.rating ?? 0), 0) / rated.length : null;
   const ratings = rated.reduce((a, d) => a + (d.ratingCount ?? 0), 0);
@@ -68,70 +68,103 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
 
   return (
     <div className="hidden bg-white lg:block">
-      {/* ---------------- hero: dark kitchen panel · photo bento · live menu ticker */}
-      <section className="relative overflow-hidden bg-[#121110] text-white">
-        <div className="pointer-events-none absolute -left-40 top-1/3 h-[520px] w-[520px] rounded-full bg-deep/25 blur-[120px]" />
-        <div className="pointer-events-none absolute inset-0 opacity-[.06] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px]" />
-        <div className="relative grid grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] items-center gap-14 px-8 pb-10 pt-12 2xl:px-12">
-          <div className="max-w-[640px]">
-            <span className={cx("inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold", open ? "border-ok/40 bg-ok/10 text-[#6EE7A8]" : "border-white/20 bg-white/5 text-white/70")}>
-              <span className={cx("relative h-2 w-2 rounded-full", open ? "bg-[#34D27B]" : "bg-white/50")}>{open && <span className="absolute inset-0 animate-ping rounded-full bg-[#34D27B]" />}</span>
-              {open ? `Kitchen open · ${hotel?.hours ?? ""}` : hotel?.reason ?? "Closed right now"}
+      {/* ---------------- hero: headline · signature dish · popular menu · promises */}
+      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#FFF8F0_0%,#FFFDFB_70%,#FFFFFF_100%)]">
+        <div className="pointer-events-none absolute -top-40 left-[38%] h-[420px] w-[420px] rounded-full bg-deep/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 h-[300px] w-[300px] rounded-full bg-[#FDE7C8]/70 blur-3xl" />
+
+        <div className="relative grid grid-cols-[minmax(0,0.92fr)_minmax(0,1fr)_minmax(0,0.98fr)] items-center gap-8 px-8 pb-8 pt-10 2xl:gap-12 2xl:px-12">
+          {/* headline */}
+          <div className="relative z-[1]">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#FCEBD6] px-4 py-2 text-[13.5px] font-semibold text-ink">
+              <span className="text-deep"><Icon name="clock" size={17} /></span>
+              {open ? <>Working hours : {hotel?.hours ?? ""}</> : <>{hotel?.reason ?? "Closed right now"}</>}
             </span>
-            <h1 className="mt-6 text-[60px] font-black leading-[1.02] tracking-[-0.025em] 2xl:text-[68px]">
-              {hotel?.name ?? "Our"}&apos;s kitchen,<br />at your door in<br /><span className="[color:color-mix(in_srgb,rgb(var(--brand))_62%,white)] [text-shadow:0_0_40px_rgb(var(--brand)/.45)]">{hotel?.etaMinutes ?? 30} minutes.</span>
-            </h1>
-            <p className="mt-5 max-w-[520px] text-[16.5px] leading-relaxed text-white/65">
-              {hotel?.tagline ? `${hotel.tagline}. ` : ""}Cooked when you order and brought by our own riders — follow every turn live on the map.
-            </p>
-
-            <form onSubmit={(e) => { e.preventDefault(); search(); }} className="mt-8 flex max-w-[600px] items-center rounded-2xl bg-white p-2 text-ink shadow-[0_20px_60px_rgba(0,0,0,.45)]">
-              <button type="button" onClick={() => setSheet(true)} className="flex min-w-0 max-w-[200px] items-center gap-2 rounded-xl px-3 py-2.5 text-left hover:bg-[#F6F4F2]">
-                <span className="text-deep"><Icon name="pin" size={20} /></span>
-                <span className="min-w-0">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-mute">Deliver to</span>
-                  <span className="block truncate text-[14px] font-bold">{spot ? spot.label.split("·").pop()!.trim() : "Set location"}</span>
+            <div className="relative mt-6">
+              <h1 className="font-black leading-[.95] tracking-[-0.03em]">
+                <span className="relative inline-block text-[64px] text-ink 2xl:text-[76px]">
+                  {hotel?.name ?? "Our"}&apos;s
+                  <ChefHat className="absolute -right-[78px] -top-9 w-[70px] rotate-[16deg] text-deep 2xl:w-[80px]" />
                 </span>
+                <br />
+                <span className="relative inline-block">
+                  <span className="block bg-gradient-to-b from-[color-mix(in_srgb,rgb(var(--brand))_45%,#F5C044)] to-deep bg-clip-text pb-2 text-[84px] text-transparent 2xl:text-[100px]">Kitchen</span>
+                  <Sparks className="absolute -right-14 top-2 w-[44px] text-deep" />
+                </span>
+              </h1>
+              <p className="mt-1 text-[34px] font-extrabold leading-tight text-ink 2xl:text-[40px]"><span className="text-deep">–</span> at your door in</p>
+              <p className="text-[46px] font-black leading-tight text-ink 2xl:text-[54px]"><span className="text-deep">{hotel?.etaMinutes ?? 30}</span> minutes.</p>
+              <svg viewBox="0 0 240 14" className="mt-1 w-[240px] text-deep" aria-hidden><path d="M2 11C70 2 160 1 238 6" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" /></svg>
+            </div>
+            <p className="mt-5 max-w-[420px] text-[16px] leading-relaxed text-ink-2">
+              {hotel?.tagline ? `${hotel.tagline} — ` : "From our kitchen to your home — "}fresh, flavourful meals delivered in just {hotel?.etaMinutes ?? 30} minutes. <span className="text-deep">♡</span>
+            </p>
+            <div className="mt-7 flex max-w-[480px] items-center gap-2 rounded-full bg-white p-1.5 shadow-[0_14px_40px_rgba(30,27,24,.10)] ring-1 ring-line">
+              <button type="button" onClick={() => setSheet(true)} className="flex min-w-0 flex-1 items-center gap-2 rounded-full px-4 py-2.5 text-left hover:bg-[#FBF6F0]">
+                <span className="text-deep"><Icon name="pin" size={19} /></span>
+                <span className="truncate text-[15px] font-semibold text-ink-2">{spot ? spot.label.split("·").pop()!.trim() : "Set your location"}</span>
+                <Icon name="down" size={16} className="ml-auto shrink-0 text-mute" />
               </button>
-              <span className="mx-1 h-9 w-px bg-line" />
-              <label className="flex flex-1 items-center gap-2 px-3">
-                <Icon name="search" size={19} className="text-mute" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Biryani, dosa, parotta…" className="w-full bg-transparent py-3 text-[15px] outline-none placeholder:text-mute" />
-              </label>
-              <button className="rounded-xl bg-deep px-6 py-3.5 text-[15px] font-bold text-white transition hover:brightness-110">Find food</button>
-            </form>
-
-            <dl className="mt-9 flex divide-x divide-white/15">
-              {avg && <DarkStat k={<><span className="text-gold">★</span> {avg.toFixed(1)}</>} v={`${ratings.toLocaleString("en-IN")}+ ratings`} />}
-              <DarkStat k={`${hotel?.etaMinutes ?? 30} min`} v="average delivery" />
-              {hotel && hotel.freeDeliveryAbove > 0 ? <DarkStat k="Free" v={`delivery above ${rupee(hotel.freeDeliveryAbove)}`} /> : <DarkStat k="Live" v="rider tracking" />}
-            </dl>
+              <button onClick={() => sections[0] && jump(sections[0].id)} className="flex shrink-0 items-center gap-2 rounded-full bg-deep px-6 py-3 text-[15px] font-bold text-white shadow-[0_10px_24px_rgb(var(--brand)/.35)] transition hover:brightness-110">
+                Find Food <span aria-hidden>→</span>
+              </button>
+            </div>
           </div>
 
-          {/* photo bento: today's favourite (tall) + two more bestsellers */}
-          {tiles.length > 0 && (
-            <div className={cx("grid h-[480px] gap-4", tiles.length >= 3 ? "grid-cols-[1.25fr_1fr] grid-rows-2" : "grid-cols-1")}>
-              {tiles.map((d, i) => <BentoTile key={d.id} dish={d} open={open} big={i === 0} className={i === 0 && tiles.length >= 3 ? "row-span-2" : ""} />)}
+          {/* signature dish */}
+          <div className="relative flex h-[520px] items-center justify-center">
+            <div className="absolute inset-x-6 bottom-4 top-10 rounded-t-full bg-gradient-to-b from-[#FDEBD3] to-[#FFF6EC]" />
+            <div className="absolute left-1/2 top-1/2 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-deep/25" />
+            {hero ? (
+              <Link href={`/dish/${hero.id}`} className="group relative h-[380px] w-[380px] overflow-hidden rounded-full border-[10px] border-white shadow-[0_40px_80px_rgba(120,70,10,.28)] 2xl:h-[420px] 2xl:w-[420px]">
+                <Image src={mediaSrc(hero.imageUrl!)} alt={hero.name} fill priority sizes="420px" className="object-cover transition duration-700 group-hover:scale-105" />
+              </Link>
+            ) : <div className="relative grid h-[380px] w-[380px] place-items-center rounded-full bg-white text-[120px] shadow-xl">🍛</div>}
+            {hero && (
+              <div className="absolute bottom-10 left-2 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-[0_14px_40px_rgba(30,27,24,.14)] backdrop-blur">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-deep/10 text-deep">★</span>
+                <span><span className="block text-[12px] font-semibold text-mute">Chef&apos;s special</span><span className="block text-[15px] font-extrabold">{hero.name}</span></span>
+                <span className="num ml-2 text-[16px] font-black text-deep">{rupee(hero.price)}</span>
+              </div>
+            )}
+            {avg && (
+              <div className="absolute right-0 top-16 rounded-2xl bg-white/95 px-4 py-3 text-center shadow-[0_14px_40px_rgba(30,27,24,.14)]">
+                <p className="num text-[22px] font-black"><span className="text-gold">★</span> {avg.toFixed(1)}</p>
+                <p className="text-[12px] font-semibold text-mute">{ratings.toLocaleString("en-IN")}+ ratings</p>
+              </div>
+            )}
+          </div>
+
+          {/* popular menu */}
+          <div className="relative z-[1]">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-3 text-[26px] font-extrabold">
+                <Sparks className="w-[34px] -scale-x-100 text-deep" /> Our Popular Menu
+              </h2>
+              <button onClick={() => sections[0] && jump(sections[0].id)} className="flex items-center gap-2 rounded-full border-2 border-deep px-5 py-2 text-[14px] font-bold text-deep transition hover:bg-deep hover:text-white">View All <span aria-hidden>→</span></button>
             </div>
-          )}
+            <div className="mt-5 grid grid-cols-2 gap-4">
+              {popularHero.map((d) => <PopularTile key={d.id} dish={d} open={open} />)}
+            </div>
+          </div>
         </div>
 
-        {/* live menu ticker */}
-        {all.length > 0 && (
-          <div className="relative border-t border-white/10 py-3.5">
-            <div className="flex w-max animate-[marquee_60s_linear_infinite] whitespace-nowrap text-[14px] motion-reduce:animate-none hover:[animation-play-state:paused]">
-              {[0, 1].map((k) => (
-                <div key={k} className="flex gap-10 pr-10" aria-hidden={k === 1}>
-                  {all.filter((d) => d.isAvailable).map((d) => (
-                    <Link key={`${k}-${d.id}`} href={`/dish/${d.id}`} className="flex items-center gap-2.5 text-white/60 transition hover:text-white">
-                      <span className="text-deep">✦</span><span className="font-semibold text-white/85">{d.name}</span><span className="num">{rupee(d.price)}</span>
-                    </Link>
-                  ))}
-                </div>
-              ))}
-            </div>
+        {/* promises */}
+        <div className="relative px-8 pb-10 2xl:px-12">
+          <div className="grid grid-cols-4 divide-x divide-deep/20 rounded-[28px] bg-[#FFF7EE] px-6 py-5 ring-1 ring-[#F6E6D2]">
+            {[
+              ["🛵", "Fast Delivery", `in ${hotel?.etaMinutes ?? 30} mins`],
+              ["👨‍🍳", "Freshly Cooked", "when you order"],
+              ["🛡️", "Hygienic & Safe", "packed with care"],
+              ["📍", "Live Tracking", "follow your rider"],
+            ].map(([icon, t, sub]) => (
+              <div key={t} className="flex items-center justify-center gap-4 px-4">
+                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white text-[28px] shadow-[0_6px_16px_rgba(30,27,24,.08)]">{icon}</span>
+                <span><span className="block text-[17px] font-extrabold">{t}</span><span className="block text-[13.5px] text-mute">{sub}</span></span>
+              </div>
+            ))}
           </div>
-        )}
+        </div>
       </section>
 
       <div className="px-8 2xl:px-12">
@@ -271,9 +304,6 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
   );
 }
 
-function DarkStat({ k, v }: { k: React.ReactNode; v: string }) {
-  return <div className="px-7 first:pl-0"><dt className="num text-[26px] font-black">{k}</dt><dd className="text-[13px] font-medium text-white/50">{v}</dd></div>;
-}
 function Heading({ title, sub }: { title: string; sub?: string }) {
   return <div><h2 className="text-[30px] font-black tracking-tight">{title}</h2>{sub && <p className="mt-1 text-[14px] text-mute">{sub}</p>}</div>;
 }
@@ -289,23 +319,44 @@ function FootCol({ title, children }: { title: string; children: React.ReactNode
   return <div><p className="text-[13px] font-bold uppercase tracking-wider text-white">{title}</p><div className="mt-4 flex flex-col gap-2.5 text-[14px] [&_a:hover]:text-white">{children}</div></div>;
 }
 
-/** Hero photo tile: full-bleed dish photo, dark fade, name + price + rating, ADD. */
-function BentoTile({ dish, open, big, className }: { dish: Dish; open: boolean; big?: boolean; className?: string }) {
+/** Hero "Our Popular Menu" card: photo, rating badge, name, price, round + button. */
+function PopularTile({ dish, open }: { dish: Dish; open: boolean }) {
+  const { qty, add } = useCart();
+  const q = qty(dish.id);
   return (
-    <div className={cx("group relative overflow-hidden rounded-[28px] bg-white/5 ring-1 ring-white/10", className)}>
-      <Link href={`/dish/${dish.id}`} className="absolute inset-0" aria-label={dish.name}>
-        <Image src={mediaSrc(dish.imageUrl!)} alt={dish.name} fill priority={big} sizes={big ? "560px" : "380px"} className="object-cover transition duration-700 group-hover:scale-[1.06]" />
+    <div className="group overflow-hidden rounded-3xl bg-white shadow-[0_12px_34px_rgba(30,27,24,.09)] ring-1 ring-[#F3EBE2] transition hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(30,27,24,.14)]">
+      <Link href={`/dish/${dish.id}`} className="relative block">
+        <DishImage dish={dish} sizes="240px" className="aspect-[4/3] w-full transition duration-500 group-hover:scale-105" />
+        {dish.rating ? <span className="absolute right-2.5 top-2.5 rounded-full bg-white/95 px-2.5 py-1 text-[12.5px] font-bold shadow"><span className="text-gold">★</span> {dish.rating.toFixed(1)}</span> : null}
       </Link>
-      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-      {big && <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-[12px] font-bold text-ink">★ Today&apos;s favourite</span>}
-      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
+      <div className="flex items-end justify-between gap-2 px-4 pb-4 pt-3">
         <div className="min-w-0">
-          <p className={cx("truncate font-extrabold", big ? "text-[24px]" : "text-[17px]")}>{dish.name}</p>
-          <p className="num mt-0.5 text-[14px] font-semibold text-white/80">{rupee(dish.price)}{dish.rating ? <span className="ml-2 text-gold">★ {dish.rating.toFixed(1)}</span> : null}</p>
+          <p className="truncate text-[15px] font-bold 2xl:text-[16px]">{dish.name}</p>
+          <p className="num text-[19px] font-black text-deep">{rupee(dish.price)}</p>
         </div>
-        <AddButton dish={dish} size="sm" disabled={!open || !dish.isAvailable} />
+        <button disabled={!open || !dish.isAvailable} onClick={() => add(dish)} aria-label={`Add ${dish.name}`}
+          className="grid h-10 min-w-10 shrink-0 place-items-center rounded-full bg-deep px-2 text-[20px] font-bold text-white shadow-[0_8px_18px_rgb(var(--brand)/.35)] transition hover:scale-110 disabled:opacity-40">
+          {q ? <span className="text-[14px]">{q}</span> : "+"}
+        </button>
       </div>
     </div>
+  );
+}
+
+/** Hand-drawn doodles for the hero (original, simple line art). */
+function ChefHat({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 56" className={className} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M16 36c-7 0-12-5-12-11s5-11 11-11c2-6 8-10 15-10s13 4 15 10c6 0 11 5 11 11s-5 11-12 11" />
+      <path d="M16 30v18h32V30M16 42h32" />
+    </svg>
+  );
+}
+function Sparks({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" className={className} fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" aria-hidden>
+      <path d="M6 22 30 8M8 32l28-6M14 38l14-2" />
+    </svg>
   );
 }
 
