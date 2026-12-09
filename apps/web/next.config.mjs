@@ -28,6 +28,10 @@ const nextConfig = {
       "frame-ancestors 'none'",
     ].join("; ");
     return [{
+      // Service worker: always check for a new version, and let it control the whole site.
+      source: "/sw.js",
+      headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/" }],
+    }, {
       source: "/(.*)",
       headers: [
         // Only in production: the dev server needs eval for hot reload.

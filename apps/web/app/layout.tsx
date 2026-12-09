@@ -24,7 +24,10 @@ export async function generateMetadata(): Promise<Metadata> {
     description: h?.tagline ?? `Order from ${name} and track your delivery live.`,
     openGraph: { type: "website", siteName: name, locale: "en_IN", images: h?.coverUrl ? [h.coverUrl] : undefined },
     applicationName: name,
-    icons: h?.logoUrl ? { icon: h.logoUrl, apple: h.logoUrl } : undefined,
+    icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
+    // Opened from the home screen on iPhone: full screen, no Safari bars — like the app.
+    appleWebApp: { capable: true, title: name, statusBarStyle: "black-translucent" },
+    formatDetection: { telephone: false },
   };
 }
 
