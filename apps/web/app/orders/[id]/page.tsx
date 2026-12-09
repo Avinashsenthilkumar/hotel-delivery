@@ -131,15 +131,15 @@ export default function TrackPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-md bg-white pb-10">
+    <main className="mx-auto min-h-screen max-w-md bg-white pb-10 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_440px] lg:content-start lg:gap-x-8 lg:px-8 lg:pt-6">
       {placed && <OrderConfirmed number={o.number} hotelName={hotel?.name ?? "The hotel"} cod={o.paymentMethod === "COD"} onTrack={() => { setPlaced(false); window.history.replaceState(null, "", `/orders/${o.id}`); }} />}
-      <div className="relative">
-        <LiveMap points={points} lines={road ? [{ id: "road", points: road.line, kind: "route" }] : []} follow={onRoad ? "boy" : null} fitKey={`${o.status}-${!!boy}`} className="h-[44vh] w-full" />
+      <div className="relative lg:sticky lg:top-[96px] lg:row-span-4 lg:self-start lg:overflow-hidden lg:rounded-[28px]">
+        <LiveMap points={points} lines={road ? [{ id: "road", points: road.line, kind: "route" }] : []} follow={onRoad ? "boy" : null} fitKey={`${o.status}-${!!boy}`} className="h-[44vh] w-full lg:h-[calc(100vh-130px)]" />
         <Link href="/" className="circle absolute left-4 top-[max(14px,env(safe-area-inset-top))] z-[600]" aria-label="Back to menu"><Icon name="back" /></Link>
       </div>
 
       {/* status card */}
-      <section className="relative z-[600] -mt-8 mx-3 rounded-[28px] bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,.08)]">
+      <section className="relative z-[600] -mt-8 mx-3 rounded-[28px] bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,.08)] lg:mx-0 lg:mt-0">
         <p className="num text-[12px] font-semibold text-mute">Order #{o.number}</p>
         <h1 className={cx("mt-0.5 text-[21px] font-black leading-tight", ["REJECTED", "CANCELLED", "PAYMENT_FAILED"].includes(o.status) && "text-coral-ink")}>{headline[o.status]}</h1>
         {onRoad && boy?.distanceKm != null && !arrived && <p className="muted mt-0.5 num">{boy.distanceKm.toFixed(1)} km away{boy.stopsBefore ? ` · 1 delivery before yours` : ""}</p>}
@@ -202,7 +202,7 @@ export default function TrackPage() {
       </section>
 
       {/* details */}
-      <section className="soft m-3 p-5">
+      <section className="soft m-3 p-5 lg:mx-0">
         <h2 className="text-[15px] font-extrabold">Your order</h2>
         {o.items.map((i) => (
           <div key={i.id} className="flex items-center gap-2.5 py-1.5 text-[14px]">
@@ -213,7 +213,7 @@ export default function TrackPage() {
         <div className="mt-3 border-t border-line pt-3"><BillDetails b={o} gstRate={hotel?.gstRate} /></div>
         <p className="muted mt-2">{o.paymentMethod === "COD" ? `💵 Cash on delivery — pay ${rupee(o.total)} to the delivery partner` : "💳 Paid online"}</p>
       </section>
-      <section className="soft m-3 p-5">
+      <section className="soft m-3 p-5 lg:mx-0">
         <h2 className="text-[15px] font-extrabold">Delivery address</h2>
         <p className="muted mt-1">{o.addressText}</p>
         {hotel?.phone && <a href={tel(hotel.phone)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-line py-3.5 text-[15px] font-bold"><Icon name="phone" size={18} /> Call {hotel.name}</a>}

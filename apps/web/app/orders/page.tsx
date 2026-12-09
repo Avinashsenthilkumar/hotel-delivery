@@ -24,10 +24,10 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<Row[] | null>(null);
   useEffect(() => { if (user) api<Row[]>("/orders").then(setOrders).catch(() => setOrders([])); }, [user]);
 
-  if (ready && !user) return <main className="mx-auto min-h-screen max-w-md bg-white"><PageTop title="My orders" /><div className="p-5"><OtpLogin title="Log in to see your orders" /></div></main>;
+  if (ready && !user) return <main className="mx-auto min-h-screen max-w-md bg-white lg:max-w-3xl lg:pt-4"><PageTop title="My orders" /><div className="p-5"><OtpLogin title="Log in to see your orders" /></div></main>;
 
   return (
-    <main className="mx-auto min-h-screen max-w-md bg-white pb-32">
+    <main className="mx-auto min-h-screen max-w-md bg-white lg:max-w-3xl lg:pt-4 pb-32">
       <PageTop title="My orders" />
       {!orders && <div className="m-3 h-40 animate-pulse rounded-3xl bg-line/60" />}
       {orders?.length === 0 && <div className="py-16 text-center"><p className="text-5xl">🧾</p><p className="mt-3 font-bold">No orders yet</p><Link href="/" className="btn btn-sm mt-4">Order now</Link></div>}

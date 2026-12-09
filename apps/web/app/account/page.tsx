@@ -25,10 +25,10 @@ export default function AccountPage() {
     api<{ name: string | null }>("/auth/me").then((m) => setName(m.name ?? "")).catch(() => {});
   }, [user]);
 
-  if (ready && !user) return <main className="mx-auto min-h-screen max-w-md bg-white"><PageTop title="Account" /><div className="p-5"><OtpLogin /></div></main>;
+  if (ready && !user) return <main className="mx-auto min-h-screen max-w-md bg-white lg:max-w-2xl lg:pt-4"><PageTop title="Account" /><div className="p-5"><OtpLogin /></div></main>;
 
   return (
-    <main className="mx-auto min-h-screen max-w-md bg-white pb-32">
+    <main className="mx-auto min-h-screen max-w-md bg-white lg:max-w-2xl lg:pt-4 pb-32">
       <PageTop title="Account" />
       <section className="soft m-3 p-4">
         <p className="num text-[13px] text-mute">+91 {user?.phone}</p>

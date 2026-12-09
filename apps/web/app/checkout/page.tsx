@@ -60,7 +60,7 @@ export default function Checkout() {
 
   if (ready && !user)
     return (
-      <main className="mx-auto min-h-screen max-w-md bg-white">
+      <main className="mx-auto min-h-screen max-w-md bg-white lg:max-w-3xl lg:pt-4">
         <PageTop title="Payment" cart={false} />
         <div className="p-5"><OtpLogin title="Log in to order" subtitle="We'll send a 6-digit code to your phone." /></div>
       </main>
@@ -77,7 +77,7 @@ export default function Checkout() {
   );
 
   return (
-    <main className="mx-auto min-h-screen max-w-md bg-white pb-40">
+    <main className="mx-auto min-h-screen max-w-md bg-white lg:max-w-3xl lg:pt-4 pb-40">
       <PageTop title="Payment" cart={false} />
 
       <section className="px-5" role="radiogroup" aria-label="Pay with">
@@ -115,7 +115,7 @@ export default function Checkout() {
         <ul className="mx-4 mt-3 space-y-1">{[...blockers, msg, err].filter(Boolean).map((b) => <li key={b!} className="rounded-xl bg-deep/10 px-3 py-2 text-[13px] font-semibold text-deep">{b}</li>)}</ul>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-[900] mx-auto max-w-md bg-white px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-2">
+      <div className="fixed inset-x-0 bottom-0 z-[900] mx-auto max-w-md bg-white px-4 lg:max-w-3xl lg:rounded-t-3xl lg:shadow-[0_-8px_30px_rgba(0,0,0,.06)] pb-[max(16px,env(safe-area-inset-bottom))] pt-2">
         <div className="soft mb-3 p-4">
           <div className="flex items-center justify-between">
             <div><p className="text-[16px] font-bold">Total Amount</p><button className="text-[13px] text-mute underline" onClick={() => setDetails((v) => !v)}>{details ? "Hide price details" : "See price details"}</button></div>

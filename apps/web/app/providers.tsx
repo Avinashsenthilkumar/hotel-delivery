@@ -4,7 +4,6 @@ import { CartProvider } from "@/lib/cart";
 import { HotelProvider } from "@/lib/hotel";
 import { ToastProvider } from "@/components/Toast";
 import { DesktopNav } from "@/components/DesktopNav";
-import { InstallPrompt } from "@/components/InstallPrompt";
 import type { Hotel } from "@/lib/types";
 
 export function Providers({ hotel, children }: { hotel: Hotel | null; children: React.ReactNode }) {
@@ -12,7 +11,7 @@ export function Providers({ hotel, children }: { hotel: Hotel | null; children: 
     <SessionProvider>
       <CartProvider>
         <HotelProvider initial={hotel}>
-          <ToastProvider><DesktopNav />{children}<InstallPrompt /></ToastProvider>
+          <ToastProvider><DesktopNav />{children}</ToastProvider>
         </HotelProvider>
       </CartProvider>
     </SessionProvider>

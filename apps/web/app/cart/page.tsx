@@ -28,7 +28,7 @@ export default function CartPage() {
 
   if (ready && !count)
     return (
-      <main className="mx-auto min-h-screen max-w-md bg-white pb-32">
+      <main className="mx-auto min-h-screen max-w-md bg-white lg:max-w-3xl lg:pt-4 pb-32">
         <PageTop title="My Cart" />
         <div className="px-8 py-20 text-center">
           <p className="text-6xl">🛒</p><p className="mt-3 text-lg font-extrabold">Your cart is empty</p>
@@ -41,7 +41,7 @@ export default function CartPage() {
 
   const blockers = bill?.blockers.filter((b) => !/delivery|km/i.test(b) || bill.hasAddress) ?? [];
   return (
-    <main className="mx-auto min-h-screen max-w-md bg-white pb-36">
+    <main className="mx-auto min-h-screen max-w-md bg-white lg:max-w-3xl lg:pt-4 pb-36">
       <PageTop title="My Cart" sub={hotel?.name} />
 
       <div className="space-y-3 px-4">
@@ -111,7 +111,7 @@ export default function CartPage() {
         {err && <p className="mt-3 text-[13px] font-semibold text-deep">{err}</p>}
       </section>
 
-      <div className="fixed inset-x-0 bottom-0 z-[900] mx-auto max-w-md bg-white px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
+      <div className="fixed inset-x-0 bottom-0 z-[900] mx-auto max-w-md bg-white px-4 lg:max-w-3xl lg:rounded-t-3xl lg:shadow-[0_-8px_30px_rgba(0,0,0,.06)] pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
         <button className="btn-black" disabled={!bill || !!blockers.length || hotel?.open === false} onClick={() => router.push("/checkout")}>
           {hotel?.open === false ? "Closed now" : "Continue Order"}
         </button>

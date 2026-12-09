@@ -40,20 +40,20 @@ export default function DishPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-md bg-white pb-32">
-      <section className="relative h-[300px] rounded-b-[44px] bg-deep">
-        <div className="absolute inset-0 rounded-b-[44px] bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,.22),transparent_50%)]" />
+    <main className="mx-auto min-h-screen max-w-md bg-white pb-32 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:content-start lg:gap-x-14 lg:px-8 lg:pb-16 lg:pt-8">
+      <section className="relative h-[300px] rounded-b-[44px] bg-deep lg:sticky lg:top-[100px] lg:row-span-2 lg:h-[540px] lg:self-start lg:rounded-[44px]">
+        <div className="absolute inset-0 rounded-b-[44px] lg:rounded-[44px] bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,.22),transparent_50%)]" />
         <div className="relative grid grid-cols-[48px_1fr_48px] items-center px-4 pt-[max(14px,env(safe-area-inset-top))] text-white">
           <button onClick={() => (history.length > 1 ? router.back() : router.push("/"))} className="grid h-11 w-11 place-items-center rounded-full bg-white/20" aria-label="Back"><Icon name="back" /></button>
           <h1 className="text-center text-[19px] font-extrabold">Details</h1>
           <button onClick={() => toggle(d.id)} className="grid h-11 w-11 place-items-center justify-self-end rounded-full bg-white/20" aria-label="Save"><Icon name="heart" fill={isFav(d.id) ? "currentColor" : "none"} /></button>
         </div>
-        <DishImage dish={d} sizes="320px" priority className="absolute left-1/2 top-[86px] h-[260px] w-[260px] -translate-x-1/2 rounded-full border-[6px] border-white shadow-[0_24px_50px_rgba(0,0,0,.3)]" />
+        <DishImage dish={d} sizes="(min-width: 1024px) 400px, 320px" priority className="absolute left-1/2 top-[86px] h-[260px] w-[260px] -translate-x-1/2 lg:top-[110px] lg:h-[380px] lg:w-[380px] rounded-full border-[6px] border-white shadow-[0_24px_50px_rgba(0,0,0,.3)]" />
       </section>
 
-      <div className="px-5 pt-[64px]">
-        <h2 className="text-center text-[26px] font-black leading-tight">{d.name}</h2>
-        <p className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[14px] text-ink-2">
+      <div className="px-5 pt-[64px] lg:px-0 lg:pt-4">
+        <h2 className="text-center text-[26px] font-black leading-tight lg:text-left lg:text-[40px]">{d.name}</h2>
+        <p className="mt-2 flex flex-wrap items-center justify-center gap-x-4 lg:justify-start gap-y-1 text-[14px] text-ink-2">
           {d.rating ? <span className="flex items-center gap-1 font-semibold text-ink"><span className="text-[#F59E0B]">★</span> {d.rating.toFixed(1)} <span className="font-normal text-mute">({d.ratingCount}+ reviews)</span></span> : null}
           <span className="flex items-center gap-1.5"><VegMark veg={d.isVeg} /> {d.isVeg ? "Veg" : "Non-veg"}</span>
           {d.isBestseller && <span className="font-semibold text-gold">★ Bestseller</span>}
@@ -85,7 +85,7 @@ export default function DishPage() {
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-[900] mx-auto max-w-md bg-gradient-to-t from-white via-white to-white/0 px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-6">
+      <div className="fixed inset-x-0 bottom-0 z-[900] mx-auto max-w-md bg-gradient-to-t from-white via-white to-white/0 px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-6 lg:static lg:col-start-2 lg:mx-0 lg:mt-6 lg:max-w-none lg:bg-none lg:p-0">
         <button className={cx("btn-black")} disabled={!open || !d.isAvailable} onClick={addToCart}>
           {!d.isAvailable ? "Not available now" : !open ? "Closed now" : inCart ? `Update cart · ${rupee(d.price * n)}` : `Add To Cart · ${rupee(d.price * n)}`}
         </button>

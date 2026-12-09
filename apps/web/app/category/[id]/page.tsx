@@ -32,7 +32,7 @@ export default function CategoryPage() {
   const cycle = <T,>(v: T, all: T[]) => all[(all.indexOf(v) + 1) % all.length];
 
   return (
-    <main className="mx-auto min-h-screen max-w-md bg-white pb-32">
+    <main className="mx-auto min-h-screen max-w-md bg-white pb-32 lg:max-w-6xl lg:px-4 lg:pt-4">
       <PageTop title={c?.name ?? "Menu"} />
       <div className="rail px-4 pb-3">
         <span className="circle !h-10 !w-10"><Icon name="filter" size={18} /></span>
@@ -46,9 +46,9 @@ export default function CategoryPage() {
           {max == null ? "Price" : `Under ₹${max / 100}`} <Icon name="down" size={16} />
         </button>
       </div>
-      {!menu && <div className="grid grid-cols-2 gap-3 px-4">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-52 animate-pulse rounded-3xl bg-line/60" />)}</div>}
+      {!menu && <div className="grid grid-cols-2 gap-3 px-4 lg:grid-cols-4 lg:gap-5">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-52 animate-pulse rounded-3xl bg-line/60" />)}</div>}
       {menu && !items.length && <p className="py-16 text-center text-mute">No dishes match these filters.</p>}
-      <div className="grid grid-cols-2 gap-3 px-4">{items.map((d) => <DishCard key={d.id} dish={d} open={hotel?.open ?? true} sub={hotel?.name} />)}</div>
+      <div className="grid grid-cols-2 gap-3 px-4 lg:grid-cols-4 lg:gap-5">{items.map((d) => <DishCard key={d.id} dish={d} open={hotel?.open ?? true} sub={hotel?.name} />)}</div>
       <BottomNav />
     </main>
   );

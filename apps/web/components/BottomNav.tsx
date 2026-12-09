@@ -19,7 +19,7 @@ export function BottomNav() {
     { href: user ? "/account" : "/login?next=/account", icon: "user", label: "Profile" },
   ];
   return (
-    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-[950] mx-auto max-w-md px-4 pb-[max(14px,env(safe-area-inset-bottom))]" aria-label="Main">
+    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-[950] mx-auto max-w-md px-4 lg:hidden pb-[max(14px,env(safe-area-inset-bottom))]" aria-label="Main">
       <div className="pointer-events-auto flex items-center justify-between rounded-full bg-white px-2 py-2 shadow-[0_10px_30px_rgba(0,0,0,.14)]">
         {tabs.map((t) => {
           const on = t.href === "/" ? path === "/" : path.startsWith(t.href.split("?")[0]);
