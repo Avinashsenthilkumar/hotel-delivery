@@ -45,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="preconnect" href={API_ORIGIN} crossOrigin="anonymous" />
         <link rel="dns-prefetch" href={API_ORIGIN} />
       </head>
-      <body className="font-sans">
+      <body className="font-sans lg:bg-white">
         <Providers hotel={hotel}>{children}</Providers>
       </body>
     </html>

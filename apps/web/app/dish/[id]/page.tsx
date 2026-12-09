@@ -48,7 +48,7 @@ export default function DishPage() {
           <h1 className="text-center text-[19px] font-extrabold">Details</h1>
           <button onClick={() => toggle(d.id)} className="grid h-11 w-11 place-items-center justify-self-end rounded-full bg-white/20" aria-label="Save"><Icon name="heart" fill={isFav(d.id) ? "currentColor" : "none"} /></button>
         </div>
-        <DishImage dish={d} sizes="(min-width: 1024px) 400px, 320px" priority className="absolute left-1/2 top-[86px] h-[260px] w-[260px] -translate-x-1/2 lg:top-[110px] lg:h-[380px] lg:w-[380px] rounded-full border-[6px] border-white shadow-[0_24px_50px_rgba(0,0,0,.3)]" />
+        <DishImage dish={d} sizes="(min-width: 1024px) 400px, 320px" priority className="absolute left-1/2 top-[86px] h-[260px] w-[260px] -translate-x-1/2 lg:top-[calc(50%+28px)] lg:h-[380px] lg:w-[380px] lg:-translate-y-1/2 rounded-full border-[6px] border-white shadow-[0_24px_50px_rgba(0,0,0,.3)]" />
       </section>
 
       <div className="px-5 pt-[64px] lg:px-0 lg:pt-4">

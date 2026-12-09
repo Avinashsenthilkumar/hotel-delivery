@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { DishCard, PopularCard } from "./Dish";
-import { DesktopCart } from "./DesktopCart";
+import { DesktopHome } from "./DesktopHome";
 import { AddressSheet } from "./AddressSheet";
 import { BottomNav } from "./BottomNav";
 import { Icon } from "./Icon";
@@ -61,7 +61,9 @@ export function MenuView({ initialMenu }: { initialMenu: MenuSection[] | null })
   const heroImg = mediaSrc(heroDish?.imageUrl);
 
   return (
-    <main className="mx-auto min-h-screen max-w-md bg-white pb-32 lg:max-w-7xl lg:px-8 lg:pb-16 lg:pt-6">
+    <>
+    <DesktopHome menu={menu} coupons={coupons} live={live} />
+    <main className="mx-auto min-h-screen max-w-md bg-white pb-32 lg:hidden">
       {welcome && <Welcome heroUrl={heroDish?.imageUrl} onStart={() => { try { localStorage.setItem(SEEN, "1"); } catch { /* ignore */ } setWelcome(false); }} />}
 
       {/* ---- dark header */}
@@ -169,7 +171,6 @@ export function MenuView({ initialMenu }: { initialMenu: MenuSection[] | null })
         </footer>
       )}
       </div>
-      <aside className="hidden xl:block"><DesktopCart /></aside>
       </div>
 
       {count > 0 && (
@@ -181,5 +182,6 @@ export function MenuView({ initialMenu }: { initialMenu: MenuSection[] | null })
       <BottomNav />
       <AddressSheet open={sheet} onClose={() => setSheet(false)} />
     </main>
+    </>
   );
 }

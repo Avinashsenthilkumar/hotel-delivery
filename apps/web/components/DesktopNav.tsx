@@ -36,7 +36,7 @@ export function DesktopNav() {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-[960] hidden h-[72px] border-b border-line bg-white/90 backdrop-blur lg:block">
-        <div className="mx-auto flex h-full max-w-7xl items-center gap-5 px-8">
+        <div className="mx-auto flex h-full max-w-[1320px] items-center gap-5 px-8">
           <Link href="/" className="flex shrink-0 items-center gap-2.5">
             {logo ? <Image src={logo} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
               : <span className="grid h-10 w-10 place-items-center rounded-full bg-deep text-[18px] font-black text-white">{(hotel?.name ?? "H").slice(0, 1)}</span>}
