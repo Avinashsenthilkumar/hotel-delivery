@@ -69,7 +69,7 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
       {/* ---------------- hero */}
       <section className="relative overflow-hidden bg-[linear-gradient(180deg,#FFF6EE_0%,#FFFFFF_100%)]">
         <div className="pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rounded-full bg-deep/10 blur-3xl" />
-        <div className="relative mx-auto grid max-w-[1320px] grid-cols-[1.05fr_1fr] items-center gap-10 px-8 pb-16 pt-12">
+        <div className="relative grid grid-cols-[1.05fr_1fr] items-center gap-10 px-8 pb-12 pt-10 2xl:px-12">
           <div>
             <span className={cx("inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-bold", open ? "bg-ok/10 text-ok" : "bg-deep/10 text-deep")}>
               <span className={cx("h-2 w-2 rounded-full", open ? "bg-ok" : "bg-deep")} />
@@ -106,7 +106,7 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
           </div>
 
           {/* collage */}
-          <div className="relative h-[500px]">
+          <div className="relative ml-auto h-[500px] w-full max-w-[640px]">
             <div className="absolute right-6 top-4 h-[440px] w-[440px] rounded-full bg-deep" />
             {hero && (
               <Link href={`/dish/${hero.id}`} className="absolute right-12 top-10 h-[400px] w-[400px] overflow-hidden rounded-full border-[10px] border-white shadow-[0_30px_70px_rgba(0,0,0,.28)] transition duration-500 hover:scale-[1.02]">
@@ -126,9 +126,9 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1320px] px-8">
+      <div className="px-8 2xl:px-12">
         {live && (
-          <Link href={`/orders/${live.id}`} className="mt-2 flex items-center justify-between rounded-3xl bg-black px-7 py-5 text-white transition hover:bg-ink">
+          <Link href={`/orders/${live.id}`} className="mt-6 flex items-center justify-between rounded-3xl bg-black px-7 py-5 text-white transition hover:bg-ink">
             <span className="flex items-center gap-4">
               <span className="grid h-12 w-12 place-items-center rounded-full bg-white/10 text-[24px]">🛵</span>
               <span><span className="block text-[13px] text-white/60">Order #{live.number.slice(-4)}</span><span className="text-[18px] font-bold">{live.label}</span></span>
@@ -137,25 +137,28 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
           </Link>
         )}
 
-        {/* ---------------- offers */}
+        {/* ---------------- offers: one compact row */}
         {!!coupons.length && (
-          <section className="mt-12">
-            <Heading title="Offers for you" sub="Applied at checkout — one per order" />
-            <div className="mt-5 grid grid-cols-3 gap-5">
-              {coupons.slice(0, 3).map((c, i) => {
+          <section className="mt-2 flex items-center gap-5">
+            <div className="w-[150px] shrink-0">
+              <p className="text-[20px] font-black leading-tight">Offers for you</p>
+              <p className="text-[12.5px] text-mute">Tap to apply</p>
+            </div>
+            <div className="flex min-w-0 flex-1 gap-4 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {coupons.map((c, i) => {
                 const on = coupon === c.code;
                 return (
-                  <div key={c.code} className={cx("relative flex overflow-hidden rounded-3xl text-white", i === 0 ? "bg-deep" : i === 1 ? "bg-[#141414]" : "bg-ok")}>
-                    <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10" />
-                    <div className="flex-1 p-6">
-                      <p className="num text-[34px] font-black leading-none">{c.type === "PERCENT" ? `${c.value}% OFF` : `${rupee(c.value)} OFF`}</p>
-                      <p className="mt-2 line-clamp-2 text-[14px] text-white/85">{c.description ?? "On your order"}</p>
-                    </div>
-                    <div className="relative flex w-[130px] flex-col items-center justify-center gap-3 border-l-2 border-dashed border-white/40 p-4">
-                      <span className="rounded-lg border border-white/60 px-2.5 py-1 text-[13px] font-extrabold tracking-wider">{c.code}</span>
-                      <button onClick={() => { setCoupon(c.code); toast(`${c.code} applied`); }} className="rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-black">{on ? "✓ Applied" : "Apply"}</button>
-                    </div>
-                  </div>
+                  <button key={c.code} onClick={() => { setCoupon(c.code); toast(`${c.code} applied`); }}
+                    className={cx("group flex min-w-[300px] max-w-[360px] flex-1 items-center gap-3.5 rounded-2xl border p-3 pr-4 text-left transition hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgba(0,0,0,.08)]", on ? "border-ok bg-ok/5" : "border-line bg-white")}>
+                    <span className={cx("grid h-12 w-12 shrink-0 place-items-center rounded-xl text-[13px] font-black text-white", i % 3 === 0 ? "bg-deep" : i % 3 === 1 ? "bg-[#141414]" : "bg-ok")}>
+                      {c.type === "PERCENT" ? `${c.value}%` : `₹${Math.round(c.value / 100)}`}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-extrabold">{c.type === "PERCENT" ? `${c.value}% OFF` : `${rupee(c.value)} OFF`} <span className="ml-1 rounded-md border border-dashed border-ink-2/40 px-1.5 py-0.5 text-[11px] font-bold tracking-wider text-ink-2">{c.code}</span></span>
+                      <span className="block truncate text-[12.5px] text-mute">{c.description ?? "On your order"}</span>
+                    </span>
+                    <span className={cx("shrink-0 text-[13px] font-bold", on ? "text-ok" : "text-deep")}>{on ? "✓ Applied" : "Apply"}</span>
+                  </button>
                 );
               })}
             </div>
@@ -163,7 +166,7 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
         )}
 
         {/* ---------------- categories */}
-        <section className="mt-14">
+        <section className="mt-10">
           <div className="flex items-end justify-between">
             <Heading title="What's on your mind?" />
             <div className="flex gap-2">
@@ -171,15 +174,15 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
               <button onClick={() => rail.current?.scrollBy({ left: 560, behavior: "smooth" })} className="grid h-10 w-10 rotate-180 place-items-center rounded-full bg-[#F0EEEC] transition hover:bg-line" aria-label="Scroll right"><Icon name="back" size={18} /></button>
             </div>
           </div>
-          <div ref={rail} className="mt-6 flex gap-7 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div ref={rail} className="mt-5 grid auto-cols-[minmax(112px,1fr)] grid-flow-col gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {(menu ?? []).map((c) => {
               const pic = c.items.find((d) => d.imageUrl);
               return (
-                <button key={c.id} onClick={() => jump(c.id)} className="group flex w-[124px] shrink-0 flex-col items-center gap-3">
-                  <span className="relative grid h-[124px] w-[124px] place-items-center overflow-hidden rounded-full bg-[#F6F4F2] ring-4 ring-transparent transition group-hover:ring-deep/20">
-                    {pic ? <Image src={mediaSrc(pic.imageUrl!)} alt="" fill sizes="124px" className="object-cover transition duration-500 group-hover:scale-110" /> : <span className="text-[48px]">{catIcon(c.name)}</span>}
+                <button key={c.id} onClick={() => jump(c.id)} className="group flex flex-col items-center gap-2.5">
+                  <span className="relative grid h-[112px] w-[112px] place-items-center overflow-hidden rounded-full bg-[radial-gradient(circle_at_30%_25%,#FFF3E6,#F3E7DA)] shadow-[0_8px_22px_rgba(30,27,24,.10)] ring-4 ring-white transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_14px_30px_rgba(30,27,24,.16)]">
+                    {pic ? <Image src={mediaSrc(pic.imageUrl!)} alt="" fill sizes="112px" className="object-cover transition duration-500 group-hover:scale-110" /> : <span className="text-[46px] drop-shadow-[0_6px_10px_rgba(0,0,0,.15)]">{catIcon(c.name)}</span>}
                   </span>
-                  <span className="text-center text-[15px] font-bold leading-tight">{c.name}</span>
+                  <span className="text-center text-[14px] font-bold leading-tight text-ink-2 group-hover:text-ink">{c.name}</span>
                 </button>
               );
             })}
@@ -189,8 +192,8 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
       </div>
 
       {/* ---------------- menu: sidebar at the left edge · dishes · cart (like a dashboard) */}
-      <section className="mt-14 grid grid-cols-[250px_minmax(0,1fr)_360px] border-t border-line 2xl:grid-cols-[270px_minmax(0,1fr)_380px]">
-        <nav className="sticky top-[72px] h-[calc(100vh-72px)] self-start overflow-y-auto border-r border-line bg-white py-8 pl-6 pr-4" aria-label="Menu categories">
+      <section className="mt-10 grid grid-cols-[250px_minmax(0,1fr)_360px] border-t border-line 2xl:grid-cols-[270px_minmax(0,1fr)_380px]">
+        <nav className="sticky top-[72px] h-[calc(100vh-72px)] self-start overflow-y-auto border-r border-line bg-white py-8 pl-5 pr-4 2xl:pl-9" aria-label="Menu categories">
           <p className="px-3 text-[12px] font-bold uppercase tracking-wider text-mute">Menu</p>
           <ul className="mt-3 space-y-0.5">
             {sections.map((c) => (
@@ -226,12 +229,12 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
           ))}
         </div>
 
-        <aside className="sticky top-[72px] self-start py-8 pr-6"><DesktopCart /></aside>
+        <aside className="sticky top-[72px] self-start py-8 pr-8 2xl:pr-12"><DesktopCart /></aside>
       </section>
 
       {/* ---------------- footer */}
       <footer className="mt-24 bg-[#141414] text-white/80">
-        <div className="mx-auto grid max-w-[1320px] grid-cols-[1.4fr_1fr_1fr_1fr] gap-10 px-8 py-14">
+        <div className="grid grid-cols-[1.4fr_1fr_1fr_1fr] gap-10 px-8 py-14 2xl:px-12">
           <div>
             <p className="text-[26px] font-black text-white">{hotel?.name}</p>
             <p className="mt-2 max-w-[320px] text-[14px] leading-relaxed">{hotel?.tagline ?? "Fresh food, delivered by our own riders."}</p>
@@ -249,7 +252,7 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
           </FootCol>
         </div>
         <div className="border-t border-white/10">
-          <div className="mx-auto flex max-w-[1320px] justify-between px-8 py-5 text-[12px] text-white/50">
+          <div className="flex justify-between px-8 py-5 2xl:px-12 text-[12px] text-white/50">
             <span>© {new Date().getFullYear()} {hotel?.name}</span>
             <span>{[hotel?.fssai && `FSSAI ${hotel.fssai}`, hotel?.gstin && `GSTIN ${hotel.gstin}`].filter(Boolean).join(" · ")}</span>
           </div>

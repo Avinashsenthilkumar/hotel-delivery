@@ -36,7 +36,7 @@ export function DesktopNav() {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-[960] hidden h-[72px] border-b border-line bg-white/90 backdrop-blur lg:block">
-        <div className="mx-auto flex h-full max-w-[1320px] items-center gap-5 px-8">
+        <div className="flex h-full items-center gap-5 px-8 2xl:px-12">
           <Link href="/" className="flex shrink-0 items-center gap-2.5">
             {logo ? <Image src={logo} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
               : <span className="grid h-10 w-10 place-items-center rounded-full bg-deep text-[18px] font-black text-white">{(hotel?.name ?? "H").slice(0, 1)}</span>}
@@ -47,11 +47,11 @@ export function DesktopNav() {
             <span className="max-w-[200px] truncate text-[13.5px] font-semibold">{spot ? spot.label.split("·").pop()!.trim() : "Set delivery location"}</span>
             <Icon name="down" size={15} />
           </button>
-          <form className="flex flex-1 items-center gap-2 rounded-full border border-line bg-white px-4 py-2.5" onSubmit={(e) => { e.preventDefault(); router.push(`/search?q=${encodeURIComponent(q)}`); }}>
+          <form className="flex max-w-[560px] flex-1 items-center gap-2 rounded-full border border-line bg-white px-4 py-2.5" onSubmit={(e) => { e.preventDefault(); router.push(`/search?q=${encodeURIComponent(q)}`); }}>
             <Icon name="search" size={18} className="text-mute" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search biryani, dosa, parotta…" className="w-full bg-transparent text-[14.5px] outline-none placeholder:text-mute" aria-label="Search dishes" />
           </form>
-          <nav className="flex items-center gap-1">
+          <nav className="ml-auto flex items-center gap-1">
             {link("/", "Menu", "home")}
             {link("/orders", "Orders", "receipt")}
             {link("/favourites", "Saved", "heart")}
