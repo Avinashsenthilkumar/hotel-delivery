@@ -85,3 +85,6 @@
 /* Admin look: soft grey canvas, white panels, orange gradient accents */
 .adm-grad { background: linear-gradient(135deg, #FF9F6B 0%, #F4511E 100%); color: #fff; }
 .adm-panel { border-radius: 22px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+
+/* Desktop hero: running menu ticker (two copies of the list → seamless loop). */
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }

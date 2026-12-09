@@ -46,6 +46,8 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
   const photos = all.filter((d) => d.imageUrl && d.isAvailable);
   const hero = photos.find((d) => d.isBestseller) ?? photos[0];
   const side = photos.filter((d) => d.id !== hero?.id && d.isBestseller).slice(0, 2);
+  const more = photos.filter((d) => d.id !== hero?.id && !side.includes(d));
+  const tiles = hero ? [hero, ...side, ...more].slice(0, 3) : [];
   const rated = all.filter((d) => d.rating);
   const avg = rated.length ? rated.reduce((a, d) => a + (d.rating ?? 0), 0) / rated.length : null;
   const ratings = rated.reduce((a, d) => a + (d.ratingCount ?? 0), 0);
@@ -66,24 +68,25 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
 
   return (
     <div className="hidden bg-white lg:block">
-      {/* ---------------- hero */}
-      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#FFF6EE_0%,#FFFFFF_100%)]">
-        <div className="pointer-events-none absolute -right-40 -top-40 h-[620px] w-[620px] rounded-full bg-deep/10 blur-3xl" />
-        <div className="relative grid grid-cols-[1.05fr_1fr] items-center gap-10 px-8 pb-12 pt-10 2xl:px-12">
-          <div>
-            <span className={cx("inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-bold", open ? "bg-ok/10 text-ok" : "bg-deep/10 text-deep")}>
-              <span className={cx("h-2 w-2 rounded-full", open ? "bg-ok" : "bg-deep")} />
-              {open ? `Open now · delivering in ${hotel?.etaMinutes ?? 30} min` : hotel?.reason ?? "Closed right now"}
+      {/* ---------------- hero: dark kitchen panel · photo bento · live menu ticker */}
+      <section className="relative overflow-hidden bg-[#121110] text-white">
+        <div className="pointer-events-none absolute -left-40 top-1/3 h-[520px] w-[520px] rounded-full bg-deep/25 blur-[120px]" />
+        <div className="pointer-events-none absolute inset-0 opacity-[.06] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px]" />
+        <div className="relative grid grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] items-center gap-14 px-8 pb-10 pt-12 2xl:px-12">
+          <div className="max-w-[640px]">
+            <span className={cx("inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold", open ? "border-ok/40 bg-ok/10 text-[#6EE7A8]" : "border-white/20 bg-white/5 text-white/70")}>
+              <span className={cx("relative h-2 w-2 rounded-full", open ? "bg-[#34D27B]" : "bg-white/50")}>{open && <span className="absolute inset-0 animate-ping rounded-full bg-[#34D27B]" />}</span>
+              {open ? `Kitchen open · ${hotel?.hours ?? ""}` : hotel?.reason ?? "Closed right now"}
             </span>
-            <h1 className="mt-5 text-[58px] font-black leading-[1.04] tracking-[-0.02em]">
-              Hot, fresh food<br />from <span className="text-deep">{hotel?.name ?? "our kitchen"}</span><br />to your door.
+            <h1 className="mt-6 text-[60px] font-black leading-[1.02] tracking-[-0.025em] 2xl:text-[68px]">
+              {hotel?.name ?? "Our"}&apos;s kitchen,<br />at your door in<br /><span className="[color:color-mix(in_srgb,rgb(var(--brand))_62%,white)] [text-shadow:0_0_40px_rgb(var(--brand)/.45)]">{hotel?.etaMinutes ?? 30} minutes.</span>
             </h1>
-            <p className="mt-5 max-w-[520px] text-[17px] leading-relaxed text-ink-2">
-              {hotel?.tagline ? `${hotel.tagline}. ` : ""}Cooked when you order, delivered by our own riders — and you can watch every turn live on the map.
+            <p className="mt-5 max-w-[520px] text-[16.5px] leading-relaxed text-white/65">
+              {hotel?.tagline ? `${hotel.tagline}. ` : ""}Cooked when you order and brought by our own riders — follow every turn live on the map.
             </p>
 
-            <form onSubmit={(e) => { e.preventDefault(); search(); }} className="mt-8 flex max-w-[600px] items-center rounded-2xl bg-white p-2 shadow-[0_18px_50px_rgba(30,27,24,.12)] ring-1 ring-line">
-              <button type="button" onClick={() => setSheet(true)} className="flex min-w-0 max-w-[210px] items-center gap-2 rounded-xl px-3 py-3 text-left hover:bg-[#F6F4F2]">
+            <form onSubmit={(e) => { e.preventDefault(); search(); }} className="mt-8 flex max-w-[600px] items-center rounded-2xl bg-white p-2 text-ink shadow-[0_20px_60px_rgba(0,0,0,.45)]">
+              <button type="button" onClick={() => setSheet(true)} className="flex min-w-0 max-w-[200px] items-center gap-2 rounded-xl px-3 py-2.5 text-left hover:bg-[#F6F4F2]">
                 <span className="text-deep"><Icon name="pin" size={20} /></span>
                 <span className="min-w-0">
                   <span className="block text-[11px] font-semibold uppercase tracking-wide text-mute">Deliver to</span>
@@ -93,37 +96,42 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
               <span className="mx-1 h-9 w-px bg-line" />
               <label className="flex flex-1 items-center gap-2 px-3">
                 <Icon name="search" size={19} className="text-mute" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for biryani, dosa, parotta…" className="w-full bg-transparent py-3 text-[15px] outline-none placeholder:text-mute" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Biryani, dosa, parotta…" className="w-full bg-transparent py-3 text-[15px] outline-none placeholder:text-mute" />
               </label>
-              <button className="rounded-xl bg-black px-6 py-3.5 text-[15px] font-bold text-white transition hover:bg-ink">Find food</button>
+              <button className="rounded-xl bg-deep px-6 py-3.5 text-[15px] font-bold text-white transition hover:brightness-110">Find food</button>
             </form>
 
-            <dl className="mt-9 flex gap-10">
-              {avg && <Stat k={<><span className="text-gold">★</span> {avg.toFixed(1)}</>} v={`${ratings.toLocaleString("en-IN")}+ ratings`} />}
-              <Stat k={`${hotel?.etaMinutes ?? 30} min`} v="average delivery" />
-              {hotel && hotel.freeDeliveryAbove > 0 ? <Stat k="Free" v={`delivery above ${rupee(hotel.freeDeliveryAbove)}`} /> : <Stat k="Live" v="rider tracking" />}
+            <dl className="mt-9 flex divide-x divide-white/15">
+              {avg && <DarkStat k={<><span className="text-gold">★</span> {avg.toFixed(1)}</>} v={`${ratings.toLocaleString("en-IN")}+ ratings`} />}
+              <DarkStat k={`${hotel?.etaMinutes ?? 30} min`} v="average delivery" />
+              {hotel && hotel.freeDeliveryAbove > 0 ? <DarkStat k="Free" v={`delivery above ${rupee(hotel.freeDeliveryAbove)}`} /> : <DarkStat k="Live" v="rider tracking" />}
             </dl>
           </div>
 
-          {/* collage */}
-          <div className="relative ml-auto h-[500px] w-full max-w-[640px]">
-            <div className="absolute right-6 top-4 h-[440px] w-[440px] rounded-full bg-deep" />
-            {hero && (
-              <Link href={`/dish/${hero.id}`} className="absolute right-12 top-10 h-[400px] w-[400px] overflow-hidden rounded-full border-[10px] border-white shadow-[0_30px_70px_rgba(0,0,0,.28)] transition duration-500 hover:scale-[1.02]">
-                <Image src={mediaSrc(hero.imageUrl!)} alt={hero.name} fill priority sizes="400px" className="object-cover" />
-              </Link>
-            )}
-            {side[0] && <FloatCard dish={side[0]} className="bottom-6 left-0" open={open} />}
-            {side[1] && <FloatCard dish={side[1]} className="left-10 top-2" open={open} compact />}
-            {hero && (
-              <div className="absolute bottom-24 right-0 rounded-2xl bg-white px-4 py-3 shadow-[0_14px_40px_rgba(0,0,0,.14)]">
-                <p className="text-[12px] font-semibold text-mute">Today's favourite</p>
-                <p className="text-[15px] font-extrabold">{hero.name}</p>
-                <p className="num text-[14px] font-bold text-deep">{rupee(hero.price)}</p>
-              </div>
-            )}
-          </div>
+          {/* photo bento: today's favourite (tall) + two more bestsellers */}
+          {tiles.length > 0 && (
+            <div className={cx("grid h-[480px] gap-4", tiles.length >= 3 ? "grid-cols-[1.25fr_1fr] grid-rows-2" : "grid-cols-1")}>
+              {tiles.map((d, i) => <BentoTile key={d.id} dish={d} open={open} big={i === 0} className={i === 0 && tiles.length >= 3 ? "row-span-2" : ""} />)}
+            </div>
+          )}
         </div>
+
+        {/* live menu ticker */}
+        {all.length > 0 && (
+          <div className="relative border-t border-white/10 py-3.5">
+            <div className="flex w-max animate-[marquee_60s_linear_infinite] whitespace-nowrap text-[14px] motion-reduce:animate-none hover:[animation-play-state:paused]">
+              {[0, 1].map((k) => (
+                <div key={k} className="flex gap-10 pr-10" aria-hidden={k === 1}>
+                  {all.filter((d) => d.isAvailable).map((d) => (
+                    <Link key={`${k}-${d.id}`} href={`/dish/${d.id}`} className="flex items-center gap-2.5 text-white/60 transition hover:text-white">
+                      <span className="text-deep">✦</span><span className="font-semibold text-white/85">{d.name}</span><span className="num">{rupee(d.price)}</span>
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
       <div className="px-8 2xl:px-12">
@@ -139,7 +147,7 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
 
         {/* ---------------- offers: one compact row */}
         {!!coupons.length && (
-          <section className="mt-2 flex items-center gap-5">
+          <section className="mt-8 flex items-center gap-5">
             <div className="w-[150px] shrink-0">
               <p className="text-[20px] font-black leading-tight">Offers for you</p>
               <p className="text-[12.5px] text-mute">Tap to apply</p>
@@ -263,8 +271,8 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
   );
 }
 
-function Stat({ k, v }: { k: React.ReactNode; v: string }) {
-  return <div><dt className="num text-[26px] font-black">{k}</dt><dd className="text-[13px] font-medium text-mute">{v}</dd></div>;
+function DarkStat({ k, v }: { k: React.ReactNode; v: string }) {
+  return <div className="px-7 first:pl-0"><dt className="num text-[26px] font-black">{k}</dt><dd className="text-[13px] font-medium text-white/50">{v}</dd></div>;
 }
 function Heading({ title, sub }: { title: string; sub?: string }) {
   return <div><h2 className="text-[30px] font-black tracking-tight">{title}</h2>{sub && <p className="mt-1 text-[14px] text-mute">{sub}</p>}</div>;
@@ -281,16 +289,22 @@ function FootCol({ title, children }: { title: string; children: React.ReactNode
   return <div><p className="text-[13px] font-bold uppercase tracking-wider text-white">{title}</p><div className="mt-4 flex flex-col gap-2.5 text-[14px] [&_a:hover]:text-white">{children}</div></div>;
 }
 
-/** Small floating dish card on the hero collage. */
-function FloatCard({ dish, className, open, compact }: { dish: Dish; className: string; open: boolean; compact?: boolean }) {
+/** Hero photo tile: full-bleed dish photo, dark fade, name + price + rating, ADD. */
+function BentoTile({ dish, open, big, className }: { dish: Dish; open: boolean; big?: boolean; className?: string }) {
   return (
-    <div className={cx("absolute flex items-center gap-3 rounded-2xl bg-white p-2.5 pr-4 shadow-[0_14px_40px_rgba(0,0,0,.14)]", className)}>
-      <Link href={`/dish/${dish.id}`}><DishImage dish={dish} sizes="64px" className={cx("rounded-xl", compact ? "h-12 w-12" : "h-16 w-16")} /></Link>
-      <div>
-        <p className="max-w-[150px] truncate text-[14px] font-extrabold">{dish.name}</p>
-        <p className="num text-[13px] font-bold text-mute">{rupee(dish.price)}{dish.rating ? <span className="ml-2 text-gold">★ {dish.rating.toFixed(1)}</span> : null}</p>
+    <div className={cx("group relative overflow-hidden rounded-[28px] bg-white/5 ring-1 ring-white/10", className)}>
+      <Link href={`/dish/${dish.id}`} className="absolute inset-0" aria-label={dish.name}>
+        <Image src={mediaSrc(dish.imageUrl!)} alt={dish.name} fill priority={big} sizes={big ? "560px" : "380px"} className="object-cover transition duration-700 group-hover:scale-[1.06]" />
+      </Link>
+      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+      {big && <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-[12px] font-bold text-ink">★ Today&apos;s favourite</span>}
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
+        <div className="min-w-0">
+          <p className={cx("truncate font-extrabold", big ? "text-[24px]" : "text-[17px]")}>{dish.name}</p>
+          <p className="num mt-0.5 text-[14px] font-semibold text-white/80">{rupee(dish.price)}{dish.rating ? <span className="ml-2 text-gold">★ {dish.rating.toFixed(1)}</span> : null}</p>
+        </div>
+        <AddButton dish={dish} size="sm" disabled={!open || !dish.isAvailable} />
       </div>
-      {!compact && <AddButton dish={dish} size="sm" disabled={!open || !dish.isAvailable} />}
     </div>
   );
 }
