@@ -36,6 +36,7 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
   const [best, setBest] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const refs = useRef<Record<string, HTMLElement | null>>({});
+  const rail = useRef<HTMLDivElement>(null);
 
   const sections = useMemo(
     () => (menu ?? []).map((c) => ({ ...c, items: c.items.filter((d) => (!veg || d.isVeg) && (!best || d.isBestseller)) })).filter((c) => c.items.length),
@@ -163,8 +164,14 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
 
         {/* ---------------- categories */}
         <section className="mt-14">
-          <Heading title="What's on your mind?" />
-          <div className="mt-6 flex gap-7 overflow-x-auto pb-2 [scrollbar-width:none]">
+          <div className="flex items-end justify-between">
+            <Heading title="What's on your mind?" />
+            <div className="flex gap-2">
+              <button onClick={() => rail.current?.scrollBy({ left: -560, behavior: "smooth" })} className="grid h-10 w-10 place-items-center rounded-full bg-[#F0EEEC] transition hover:bg-line" aria-label="Scroll left"><Icon name="back" size={18} /></button>
+              <button onClick={() => rail.current?.scrollBy({ left: 560, behavior: "smooth" })} className="grid h-10 w-10 rotate-180 place-items-center rounded-full bg-[#F0EEEC] transition hover:bg-line" aria-label="Scroll right"><Icon name="back" size={18} /></button>
+            </div>
+          </div>
+          <div ref={rail} className="mt-6 flex gap-7 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {(menu ?? []).map((c) => {
               const pic = c.items.find((d) => d.imageUrl);
               return (
@@ -179,40 +186,48 @@ export function DesktopHome({ menu, coupons, live }: { menu: MenuSection[] | nul
           </div>
         </section>
 
-        {/* ---------------- menu: categories · dishes · cart */}
-        <section className="mt-14 grid grid-cols-[200px_minmax(0,1fr)_340px] gap-8 border-t border-line pt-10">
-          <nav className="sticky top-[96px] self-start" aria-label="Menu categories">
-            <p className="px-3 text-[12px] font-bold uppercase tracking-wider text-mute">Menu</p>
-            <ul className="mt-3 space-y-0.5">
-              {sections.map((c) => (
-                <li key={c.id}>
-                  <button onClick={() => jump(c.id)} className={cx("flex w-full items-center justify-between rounded-xl border-l-4 px-3 py-2.5 text-left text-[14.5px] transition", active === c.id ? "border-deep bg-deep/10 font-bold text-deep" : "border-transparent font-semibold text-ink-2 hover:bg-[#F6F4F2]")}>
-                    <span className="truncate">{c.name}</span><span className="text-[12px] text-mute">{c.items.length}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="min-w-0">
-            <div className="flex items-center gap-3">
-              <Toggle on={veg} onClick={() => setVeg((v) => !v)} label="Veg only" color="bg-veg" />
-              <Toggle on={best} onClick={() => setBest((v) => !v)} label="Bestsellers" color="bg-gold" />
-              <span className="ml-auto text-[13px] text-mute">{sections.reduce((a, c) => a + c.items.length, 0)} dishes</span>
-            </div>
-            {!menu && <div className="mt-6 grid grid-cols-3 gap-5">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-[330px] animate-pulse rounded-3xl bg-line/60" />)}</div>}
-            {menu && !sections.length && <p className="mt-16 text-center text-mute">No dishes match these filters.</p>}
-            {sections.map((c) => (
-              <section key={c.id} id={`cat-${c.id}`} ref={(el) => { refs.current[c.id] = el; }} className="scroll-mt-[96px] pt-8">
-                <h2 className="text-[26px] font-black">{c.name} <span className="text-[15px] font-semibold text-mute">· {c.items.length}</span></h2>
-                <div className="mt-5 grid grid-cols-2 gap-5">{c.items.map((d) => <MenuCard key={d.id} dish={d} open={open} />)}</div>
-              </section>
-            ))}
-          </div>
-
-          <aside className="self-start"><DesktopCart /></aside>
-        </section>
       </div>
+
+      {/* ---------------- menu: sidebar at the left edge · dishes · cart (like a dashboard) */}
+      <section className="mt-14 grid grid-cols-[250px_minmax(0,1fr)_360px] border-t border-line 2xl:grid-cols-[270px_minmax(0,1fr)_380px]">
+        <nav className="sticky top-[72px] h-[calc(100vh-72px)] self-start overflow-y-auto border-r border-line bg-white py-8 pl-6 pr-4" aria-label="Menu categories">
+          <p className="px-3 text-[12px] font-bold uppercase tracking-wider text-mute">Menu</p>
+          <ul className="mt-3 space-y-0.5">
+            {sections.map((c) => (
+              <li key={c.id}>
+                <button onClick={() => jump(c.id)} className={cx("flex w-full items-center justify-between rounded-xl border-l-4 px-3 py-2.5 text-left text-[14.5px] transition", active === c.id ? "border-deep bg-deep/10 font-bold text-deep" : "border-transparent font-semibold text-ink-2 hover:bg-[#F6F4F2]")}>
+                  <span className="truncate">{c.name}</span><span className="text-[12px] text-mute">{c.items.length}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {hotel && (
+            <div className="mt-8 rounded-2xl bg-[#F6F4F2] p-4 text-[12.5px] leading-relaxed text-ink-2">
+              <p className="font-bold text-ink">{hotel.name}</p>
+              <p>Open {hotel.hours}</p>
+              {hotel.freeDeliveryAbove > 0 && <p className="mt-1 font-semibold text-ok">Free delivery above {rupee(hotel.freeDeliveryAbove)}</p>}
+            </div>
+          )}
+        </nav>
+
+        <div className="min-w-0 px-8 py-8">
+          <div className="flex items-center gap-3">
+            <Toggle on={veg} onClick={() => setVeg((v) => !v)} label="Veg only" color="bg-veg" />
+            <Toggle on={best} onClick={() => setBest((v) => !v)} label="Bestsellers" color="bg-gold" />
+            <span className="ml-auto text-[13px] text-mute">{sections.reduce((a, c) => a + c.items.length, 0)} dishes</span>
+          </div>
+          {!menu && <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-6">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="h-[300px] animate-pulse rounded-2xl bg-line/60" />)}</div>}
+          {menu && !sections.length && <p className="mt-16 text-center text-mute">No dishes match these filters.</p>}
+          {sections.map((c) => (
+            <section key={c.id} id={`cat-${c.id}`} ref={(el) => { refs.current[c.id] = el; }} className="scroll-mt-[90px] pt-8">
+              <h2 className="text-[24px] font-black">{c.name} <span className="text-[15px] font-semibold text-mute">· {c.items.length}</span></h2>
+              <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-x-6 gap-y-9">{c.items.map((d) => <MenuCard key={d.id} dish={d} open={open} />)}</div>
+            </section>
+          ))}
+        </div>
+
+        <aside className="sticky top-[72px] self-start py-8 pr-6"><DesktopCart /></aside>
+      </section>
 
       {/* ---------------- footer */}
       <footer className="mt-24 bg-[#141414] text-white/80">
@@ -277,35 +292,31 @@ function FloatCard({ dish, className, open, compact }: { dish: Dish; className: 
   );
 }
 
-/** Desktop dish card: big photo, name, description, rating, price, ADD. Hover lifts it. */
+/** Desktop dish card, Swiggy style: big photo with price on a dark fade, bold name, green rating badge, one-line description, ADD. */
 function MenuCard({ dish, open }: { dish: Dish; open: boolean }) {
   const { isFav, toggle } = useFavs();
   const off = !dish.isAvailable;
   return (
-    <article className={cx("group flex flex-col rounded-3xl bg-white p-3 ring-1 ring-line transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_50px_rgba(30,27,24,.12)] hover:ring-transparent", off && "opacity-60")}>
+    <article className={cx("group flex flex-col transition duration-300 hover:-translate-y-1", off && "opacity-60")}>
       <div className="relative">
-        <Link href={`/dish/${dish.id}`} className="block overflow-hidden rounded-2xl">
-          <DishImage dish={dish} sizes="(min-width: 1280px) 300px, 360px" className={cx("aspect-[4/3] w-full transition duration-500 group-hover:scale-105", off && "grayscale")} />
+        <Link href={`/dish/${dish.id}`} className="relative block overflow-hidden rounded-2xl shadow-[0_8px_24px_rgba(30,27,24,.10)]">
+          <DishImage dish={dish} sizes="(min-width: 1536px) 320px, 280px" className={cx("aspect-[3/2] w-full transition duration-500 group-hover:scale-105", off && "grayscale")} />
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent" />
+          <span className="num absolute bottom-2.5 left-3.5 text-[20px] font-black tracking-tight text-white">{rupee(dish.price)}</span>
         </Link>
-        {dish.isBestseller && <span className="absolute left-3 top-3 rounded-full bg-deep px-2.5 py-1 text-[11px] font-bold text-white">Bestseller</span>}
-        <button onClick={() => toggle(dish.id)} aria-label="Save" className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-deep shadow">
-          <Icon name="heart" size={18} fill={isFav(dish.id) ? "currentColor" : "none"} />
+        {dish.isBestseller && <span className="absolute left-3 top-3 rounded-md bg-deep px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">Bestseller</span>}
+        <button onClick={() => toggle(dish.id)} aria-label="Save" className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-deep shadow">
+          <Icon name="heart" size={16} fill={isFav(dish.id) ? "currentColor" : "none"} />
         </button>
-        {off && <span className="absolute inset-x-3 bottom-3 rounded-full bg-black/75 py-1 text-center text-[12px] font-bold text-white">Not available now</span>}
+        <div className="absolute -bottom-4 right-3">{off ? <span className="rounded-lg bg-black/80 px-3 py-1.5 text-[12px] font-bold text-white">Not available</span> : <AddButton dish={dish} size="sm" disabled={!open} />}</div>
       </div>
-      <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3">
-        <div className="flex items-start gap-2">
-          <VegMark veg={dish.isVeg} className="mt-1 shrink-0" />
-          <Link href={`/dish/${dish.id}`} className="line-clamp-2 flex-1 text-[16px] font-extrabold leading-snug hover:text-deep">{dish.name}</Link>
-        </div>
-        {dish.description && <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-mute">{dish.description}</p>}
-        <div className="mt-auto flex items-center justify-between pt-4">
-          <div>
-            <p className="num text-[18px] font-black">{rupee(dish.price)}</p>
-            {dish.rating ? <p className="text-[12px] font-semibold text-mute"><span className="text-gold">★</span> {dish.rating.toFixed(1)} · {dish.ratingCount}+</p> : null}
-          </div>
-          <AddButton dish={dish} disabled={!open || off} />
-        </div>
+      <div className="px-1 pt-3">
+        <Link href={`/dish/${dish.id}`} className="line-clamp-1 pr-24 text-[17px] font-extrabold leading-snug hover:text-deep">{dish.name}</Link>
+        <p className="mt-1 flex items-center gap-1.5 text-[14px] font-bold">
+          {dish.rating ? <><span className="grid h-[18px] w-[18px] place-items-center rounded-full bg-ok text-[10px] text-white">★</span>{dish.rating.toFixed(1)}<span className="font-semibold text-mute">({dish.ratingCount}+)</span><span className="text-mute">•</span></> : null}
+          <VegMark veg={dish.isVeg} /><span className="font-semibold text-ink-2">{dish.isVeg ? "Veg" : "Non-veg"}</span>
+        </p>
+        {dish.description && <p className="mt-1 line-clamp-1 text-[14px] text-mute">{dish.description}</p>}
       </div>
     </article>
   );

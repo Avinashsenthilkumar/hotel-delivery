@@ -15,7 +15,7 @@ export function DesktopCart() {
   const freeAt = hotel?.freeDeliveryAbove ?? 0;
   const left = freeAt - estTotal;
   return (
-    <div className="sticky top-[96px] rounded-[28px] border border-line bg-white p-5 shadow-[0_10px_40px_rgba(0,0,0,.06)]">
+    <div className="rounded-[28px] border border-line bg-white p-5 shadow-[0_10px_40px_rgba(0,0,0,.06)]">
       <div className="flex items-baseline justify-between">
         <h2 className="text-[19px] font-extrabold">Your cart</h2>
         {count > 0 && <span className="text-[13px] font-semibold text-mute">{count} item{count > 1 ? "s" : ""}</span>}
