@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DishImage, VegMark } from "@/components/Dish";
+import { DesktopDish } from "@/components/DesktopDish";
 import { Icon } from "@/components/Icon";
 import { useToast } from "@/components/Toast";
 import { useCart } from "@/lib/cart";
@@ -40,7 +41,9 @@ export default function DishPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-md bg-white pb-32 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:content-start lg:gap-x-14 lg:px-8 lg:pb-16 lg:pt-8">
+    <>
+    <DesktopDish id={id} />
+    <main className="mx-auto min-h-screen max-w-md bg-white pb-32 lg:hidden">
       <section className="relative h-[300px] rounded-b-[44px] bg-deep lg:sticky lg:top-[100px] lg:row-span-2 lg:h-[540px] lg:self-start lg:rounded-[44px]">
         <div className="absolute inset-0 rounded-b-[44px] lg:rounded-[44px] bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,.22),transparent_50%)]" />
         <div className="relative grid grid-cols-[48px_1fr_48px] items-center px-4 pt-[max(14px,env(safe-area-inset-top))] text-white">
@@ -91,5 +94,6 @@ export default function DishPage() {
         </button>
       </div>
     </main>
+    </>
   );
 }

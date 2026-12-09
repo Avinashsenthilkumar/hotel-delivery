@@ -361,7 +361,7 @@ function Sparks({ className }: { className?: string }) {
 }
 
 /** Desktop dish card, Swiggy style: big photo with price on a dark fade, bold name, green rating badge, one-line description, ADD. */
-function MenuCard({ dish, open }: { dish: Dish; open: boolean }) {
+export function MenuCard({ dish, open }: { dish: Dish; open: boolean }) {
   const { isFav, toggle } = useFavs();
   const off = !dish.isAvailable;
   return (
